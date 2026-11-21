@@ -49,7 +49,7 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
     : `<div class="doc-logo doc-logo--placeholder" aria-hidden="true">${tr('doc.logoPlaceholder')}</div>`;
 
   const betaalRijen = [
-    [tr('doc.bedragBetalen'), `<strong>${E(t_.totaal)}</strong>`],
+    [tr('doc.bedragBetalen'), `<strong>${E(t_.teBetalen)}</strong>`],
     [tr('doc.vervaldatumBetalen'), D(vervalt)],
     [tr('doc.betaaltermijn'), tr('doc.dagen', { n: inv.betaaltermijn })],
     [tr('doc.iban'), esc(v.iban)],
@@ -108,7 +108,10 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
       <div class="tot-rij"><span>${tr('doc.subtotaal')}</span><span>${E(t_.subtotaal)}</span></div>
       ${kortingRij}
       ${inv.kor ? '' : `<div class="tot-rij"><span>${tr('doc.netto')}</span><span>${E(t_.netto)}</span></div>${btwRijen}`}
-      <div class="tot-rij totaal"><span>${tr('doc.totaal')}</span><span>${E(t_.totaal)}</span></div>
+      ${t_.verrekend > 0 ? `
+      <div class="tot-rij subtotaal-factuur"><span>${tr('doc.totaalFactuur')}</span><span>${E(t_.totaal)}</span></div>
+      <div class="tot-rij"><span>${esc(inv.verrekend.omschrijving || tr('doc.verrekend'))}</span><span>− ${E(t_.verrekend)}</span></div>` : ''}
+      <div class="tot-rij totaal"><span>${tr('doc.totaal')}</span><span>${E(t_.teBetalen)}</span></div>
     </section>
 
     ${inv.kor ? `<div class="kor">${tr('doc.kor')}</div>` : ''}

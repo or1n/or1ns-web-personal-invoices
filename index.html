@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/shared/design/layout.css?v=2">
 <link rel="stylesheet" href="/shared/design/components.css?v=7">
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=2">
 </head>
 <body>
 <div class="frame">
@@ -115,6 +115,10 @@
             <label><span data-i18n="ui.kortingWaarde">Waarde</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-path="korting.waarde"></label>
             <label><span data-i18n="ui.kortingOmschr">Omschrijving</span> <input class="input" data-path="korting.omschrijving" data-i18n-ph="ui.kortingPlaceholder"></label>
           </div>
+          <div class="grid-2">
+            <label><span data-i18n="ui.verrekend">Reeds verrekend (€)</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-path="verrekend.bedrag"></label>
+            <label><span data-i18n="ui.kortingOmschr">Omschrijving</span> <input class="input" data-path="verrekend.omschrijving" data-i18n-ph="ui.verrekendPlaceholder"></label>
+          </div>
         </fieldset>
 
         <fieldset>
@@ -205,6 +209,6 @@
 
 </main>
 </div>
-<script type="module" src="js/app.mjs?v=1"></script>
+<script type="module" src="js/app.mjs?v=2"></script>
 </body>
 </html>

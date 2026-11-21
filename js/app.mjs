@@ -420,7 +420,7 @@ function renderList() {
       <td class="nowrap"><strong>${esc(i.nummer)}</strong></td>
       <td>${esc(i.naar?.naam) || '<span class="muted">–</span>'}</td>
       <td class="nowrap">${fmtDate(i.datum, lang())}</td>
-      <td class="r nowrap">${fmtEUR(t_.totaal, lang())}</td>
+      <td class="r nowrap">${fmtEUR(t_.teBetalen, lang())}</td>
       <td>
         <select data-status-id="${i.id}" aria-label="${esc(i.nummer)}" class="select status-select">
           ${['concept', 'verstuurd', 'betaald'].map((s) => `<option value="${s}" ${i.status === s ? 'selected' : ''}>${tr(`ui.status.${s}`)}</option>`).join('')}

@@ -97,3 +97,14 @@ test('validatie: korting boven 100% en aantal 0 worden afgekeurd', () => {
   assert.ok(f.some((x) => x.includes('Kortingspercentage')));
   assert.ok(f.some((x) => x.includes('aantal')));
 });
+
+test('reeds verrekend komt na korting en btw van het totaal af', async () => {
+  const { computeTotals } = await import('../js/calc.mjs');
+  const inv = { kor: true, regels: [{ aantal: 7.5, tarief: 75 }], korting: { type: 'bedrag', waarde: 232.5 }, verrekend: { bedrag: 30 } };
+  const t = computeTotals(inv);
+  assert.equal(t.totaal, 330);
+  assert.equal(t.verrekend, 30);
+  assert.equal(t.teBetalen, 300);
+  const btw = computeTotals({ kor: false, regels: [{ aantal: 1, tarief: 100, btw: 21 }], verrekend: { bedrag: 500 } });
+  assert.equal(btw.teBetalen, 0); // nooit meer dan het totaal
+});
