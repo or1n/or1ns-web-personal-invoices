@@ -111,13 +111,15 @@ table.list td.r, table.list th.r { text-align: right; }
 
 .doc .totalen { margin-left: auto; width: 80mm; margin-top: 5mm; font-size: 9.5pt; }
 .doc .tot-rij { display: flex; justify-content: space-between; gap: 6mm; padding: 1mm 0; font-variant-numeric: tabular-nums; }
+.doc .tot-rij.subtotaal-factuur { margin-top: 1.5mm; padding-top: 2mm; border-top: 1px solid #e4e2e2; }
 .doc .tot-rij.totaal { margin-top: 2mm; padding-top: 2.5mm; border-top: 1.5px solid #231f20; font-size: 12pt; font-weight: 700; }
 
-.doc .kor { margin-top: 8mm; padding: 3.5mm 4mm; background: #f7f6f6; border-radius: 2mm; font-size: 8.5pt; color: #3a3536; }
-.doc .betaling { margin-top: 8mm; font-size: 9.5pt; }
-.doc .betaling h2 { margin-bottom: 2mm; }
+/* room to breathe between totals, the KOR note, payment, the closing note and the footer */
+.doc .kor { margin-top: 9mm; padding: 3.5mm 4mm; background: #f7f6f6; border-radius: 2mm; font-size: 8.5pt; color: #3a3536; }
+.doc .betaling { margin: 10mm 0 10mm; font-size: 9.5pt; }
+.doc .betaling h2 { margin-bottom: 2.5mm; }
 .doc .betaling p + p { margin-top: 2mm; }
-.doc .betaling .opm { color: #6b6668; }
+.doc .betaling .opm { margin-top: 9mm; color: #6b6668; }
 .doc .betaal-tabel { width: 100%; border-collapse: collapse; border: 1px solid #e4e2e2; border-radius: 2mm; overflow: hidden; }
 .doc .betaal-tabel th, .doc .betaal-tabel td { padding: 2mm 3.5mm; border-bottom: 1px solid #e4e2e2; text-align: left; vertical-align: top; }
 .doc .betaal-tabel tr:last-child th, .doc .betaal-tabel tr:last-child td { border-bottom: 0; }

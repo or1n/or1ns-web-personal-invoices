@@ -129,6 +129,10 @@ export function computeTotals(inv) {
     }
   }
 
+  const totaal = round2(netto + btwTotaal);
+  // Reeds verrekend (vooruitbetaald of al verrekend): geen korting, gaat van het factuurtotaal af, na btw.
+  const verrekend = Math.min(Math.max(round2(Number(inv.verrekend?.bedrag) || 0), 0), totaal);
+
   return {
     regels,
     subtotaal,
@@ -136,7 +140,9 @@ export function computeTotals(inv) {
     netto,
     btwGroepen: Object.values(groepen).sort((a, b) => a.tarief - b.tarief),
     btwTotaal,
-    totaal: round2(netto + btwTotaal),
+    totaal,
+    verrekend,
+    teBetalen: round2(totaal - verrekend),
   };
 }
 
@@ -189,6 +195,7 @@ export function newInvoice({ settings = DEFAULT_SETTINGS, datum = todayISO(), be
     project: '',
     regels: [newRegel({ tarief: settings.standaardTarief, datum })],
     korting: { type: 'bedrag', waarde: 0, omschrijving: '' },
+    verrekend: { bedrag: 0, omschrijving: '' },
     opmerking: '',
     typografie: structuredClone(settings.typografie || DEFAULT_TYPO),
     updatedAt: new Date().toISOString(),
