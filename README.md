@@ -19,6 +19,7 @@ keeps its data on this PC and uses the shared UI in `../../shared`.
 - **Invoices:** every invoice, searchable by number or client, with status, open, duplicate and delete.
 - **Settings:** your details (From), logo, default payment term, rate and KOR.
 - **Backup (JSON)** and **Import**, also to bring invoices over from the old stand-alone version (its data was in the browser).
+- **Always one A4:** a long invoice is made smaller as a whole (text and spacing, same layout) until it fits one page; the preview says by how much.
 - Ctrl+S saves straight away.
 
 ## How it is built

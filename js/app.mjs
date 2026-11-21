@@ -219,6 +219,30 @@ function renderTypoGrid() {
 
 function renderPreview() {
   $('#sheet').innerHTML = renderSheet(current(), { lang: lang(), logo: state.settings.logo });
+  fitToA4();
+}
+
+// One A4, always: when the invoice is taller than a page, everything (text and spacing) is made smaller by the same
+// factor, so the layout stays the same. Measured on a hidden copy at real A4 width, without the preview's zoom.
+const MM = 96 / 25.4;
+function fitToA4() {
+  const doc = $('#sheet .doc');
+  if (!doc) return 1;
+  const probe = $('#sheet').cloneNode(true);
+  Object.assign(probe.style, { position: 'absolute', left: '-10000px', top: '0', width: '210mm', maxWidth: 'none', zoom: '1', visibility: 'hidden' });
+  document.body.append(probe);
+  const d = probe.querySelector('.doc');
+  d.style.minHeight = '0';
+  const height = d.offsetHeight / MM;
+  probe.remove();
+  const f = height > 296 ? Math.max(0.55, Math.floor((296 / height) * 100) / 100) : 1;
+  if (f < 1) Object.assign(doc.style, { zoom: String(f), width: `${210 / f}mm`, minHeight: `${296.5 / f}mm`, maxWidth: 'none' });
+  const note = $('#fit-note');
+  if (note) {
+    note.hidden = f >= 1;
+    note.textContent = lang() === 'en' ? `Made ${Math.round(f * 100)}% size to fit one A4` : `Verkleind tot ${Math.round(f * 100)}% om op één A4 te passen`;
+  }
+  return f;
 }
 
 function updateErrors() {
