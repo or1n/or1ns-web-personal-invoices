@@ -1,0 +1,601 @@
+// UI-laag: state, formulier, tabs, lijst, instellingen, thema, taal, export.
+// Rekenen en validatie: calc.mjs. Opmaak document: render.mjs. Vertalingen: i18n.mjs. Opslag: store.mjs (server, map data).
+
+import {
+  EENHEDEN, BTW_TARIEVEN, SECTIES, FONTS, DEFAULT_TYPO, computeTotals, dummyInvoice, fmtEUR, fmtDate,
+  invoiceNumber, newInvoice, newRegel, todayISO, validate, DEFAULT_SETTINGS,
+} from './calc.mjs';
+import * as store from './store.mjs';
+import { ask } from '/shared/js/dialog.mjs';
+import { toast, initFeedback } from '/shared/js/feedback.mjs';
+import { initTabs, selectTab } from '/shared/js/ui.mjs';
+import { renderSheet } from './render.mjs';
+import { t, setLang } from './i18n.mjs';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const MAX_LOGO_BYTES = 400 * 1024;
+
+const state = {
+  invoices: [],
+  currentId: null,
+  settings: null,
+  saveTimer: null,
+};
+
+const current = () => state.invoices.find((i) => i.id === state.currentId);
+const lang = () => state.settings.lang;
+const tr = (key, vars) => t(lang(), key, vars);
+const allNumbers = (exceptId) => state.invoices.filter((i) => i.id !== exceptId).map((i) => i.nummer);
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+
+// ---------- Pad-helpers voor geneste velden (bv. "naar.naam") ----------
+
+function getPath(obj, path) {
+  return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+function setPath(obj, path, value) {
+  const keys = path.split('.');
+  const last = keys.pop();
+  const target = keys.reduce((o, k) => (o[k] ??= {}), obj);
+  target[last] = value;
+}
+
+// ---------- Init ----------
+
+async function init() {
+  initFeedback();
+  let data;
+  try { data = await store.load(); }
+  catch {
+    $('main').innerHTML = '<p class="ib-card" style="padding:16px">De server is niet bereikbaar. Start <strong>Start Invoices.cmd</strong> en laad de pagina opnieuw. / The server cannot be reached: start <strong>Start Invoices.cmd</strong> and reload.</p>';
+    return;
+  }
+  state.settings = data.settings;
+  setLang(state.settings.lang);
+  state.invoices = data.invoices;
+  if (!state.invoices.length) {
+    state.invoices.push(dummyInvoice({ settings: state.settings }));
+    await persist();
+  }
+  state.currentId = state.invoices[0].id;
+
+  applyTheme();
+  applyLanguage();
+  bindEvents();
+  fillSettingsForm();
+  showTab(location.hash.replace('#', '') || 'builder', { updateHash: false });
+  renderAll();
+  setStatus(tr('ui.geladen'));
+}
+
+function renderAll() {
+  renderForm();
+  renderPreview();
+  renderList();
+  renderLogoPreview();
+}
+
+// ---------- Taal & thema ----------
+
+function applyLanguage() {
+  setLang(lang());
+  document.documentElement.lang = lang();
+  document.title = lang() === 'en' ? 'Invoice builder' : 'Factuur builder';
+  $$('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach((el) => { el.placeholder = tr(el.dataset.i18nPh); });
+  $$('[data-i18n-title]').forEach((el) => { el.title = tr(el.dataset.i18nTitle); });
+  $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang())));
+  renderThemeButton();
+}
+
+// The shared design sets colours through data-theme (dark or light); "system" follows the PC.
+function applyTheme() {
+  const th = state.settings.theme;
+  const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  renderThemeButton();
+}
+
+function renderThemeButton() {
+  const th = state.settings?.theme || 'system';
+  const icon = { system: '◐', light: '☀', dark: '☾' }[th];
+  $('#theme-icon').textContent = icon;
+  $('#theme-label').textContent = tr(`ui.thema.${th}`);
+  $('#btn-theme').title = `${tr('ui.thema')}: ${tr(`ui.thema.${th}`)}`;
+}
+
+function cycleTheme() {
+  const volgorde = ['system', 'light', 'dark'];
+  const i = volgorde.indexOf(state.settings.theme);
+  state.settings.theme = volgorde[(i + 1) % volgorde.length];
+  scheduleSave();
+  applyTheme();
+}
+
+function setLanguage(l) {
+  if (l === lang()) return;
+  state.settings.lang = l;
+  scheduleSave();
+  applyLanguage();
+  renderAll();
+  renderTypoGrid();
+  setStatus(tr('ui.opgeslagen'));
+}
+
+// ---------- Formulier ----------
+
+function renderForm() {
+  const inv = current();
+  $$('#invoice-form [data-path]').forEach((el) => {
+    const v = getPath(inv, el.dataset.path);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else el.value = v ?? '';
+  });
+  renderLines();
+  renderTypoGrid();
+  updateErrors();
+}
+
+function lineHtml(r, i, inv, bedrag) {
+  const eenheden = EENHEDEN.map((e) => `<option value="${e}" ${r.eenheid === e ? 'selected' : ''}>${e}</option>`).join('');
+  const btw = BTW_TARIEVEN.map((b) => `<option value="${b}" ${Number(r.btw) === b ? 'selected' : ''}>${b}%</option>`).join('');
+  return `
+  <div class="line" data-idx="${i}">
+    <div class="l-top">
+      <label><span>${tr('ui.omschrijving')}</span>
+        <input class="input" data-lf="omschrijving" value="${esc(r.omschrijving)}" maxlength="160">
+      </label>
+      <div class="l-acties">
+        <button class="btn btn--sm btn--ghost" type="button" data-action="line-up" data-idx="${i}" aria-label="${tr('ui.regelOmhoog')}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-action="line-down" data-idx="${i}" aria-label="${tr('ui.regelOmlaag')}" ${i === inv.regels.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-action="line-dup" data-idx="${i}" aria-label="${tr('ui.regelDupliceer')}">⧉</button>
+        <button class="btn btn--sm btn--ghost btn--danger" type="button" data-action="line-del" data-idx="${i}" aria-label="${tr('ui.regelVerwijder')}">✕</button>
+      </div>
+    </div>
+    <label><span>${tr('ui.toelichting')}</span>
+      <input class="input" data-lf="toelichting" value="${esc(r.toelichting)}" maxlength="240">
+    </label>
+    <div class="l-grid ${inv.kor ? '' : 'five'}">
+      <label><span>${tr('ui.dienstdatum')}</span> <input class="input" type="date" data-lf="datum" value="${esc(r.datum)}"></label>
+      <label><span>${tr('doc.aantal')}</span> <input class="input" type="number" min="0" step="0.25" inputmode="decimal" data-lf="aantal" value="${esc(r.aantal)}"></label>
+      <label><span>${tr('ui.eenheid')}</span> <select class="select" data-lf="eenheid">${eenheden}</select></label>
+      <label><span>${tr('ui.tarief')}</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-lf="tarief" value="${esc(r.tarief)}"></label>
+      ${inv.kor ? '' : `<label><span>${tr('ui.btw')}</span> <select class="select" data-lf="btw">${btw}</select></label>`}
+    </div>
+    <div class="l-foot">
+      <span class="muted small">${tr('ui.bedrag')}</span>
+      <span class="l-bedrag" data-bedrag>${fmtEUR(bedrag, lang())}</span>
+    </div>
+  </div>`;
+}
+
+function renderLines() {
+  const inv = current();
+  const t_ = computeTotals(inv);
+  $('#lines').innerHTML = inv.regels
+    .map((r, i) => lineHtml(r, i, inv, t_.regels[i].bedrag))
+    .join('') || `<p class="muted small">${tr('ui.geenRegels')}</p>`;
+}
+
+function updateLineAmounts() {
+  const t_ = computeTotals(current());
+  $$('.line', $('#lines')).forEach((el, i) => {
+    const b = $('[data-bedrag]', el);
+    if (b && t_.regels[i]) b.textContent = fmtEUR(t_.regels[i].bedrag, lang());
+  });
+}
+
+// Typografie: per sectie lettertype, grootte en dikte. Geldt voor deze factuur.
+function renderTypoGrid() {
+  const inv = current();
+  const fontOpties = Object.keys(FONTS).map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  const dikteOpties = [300, 400, 500, 600, 700]
+    .map((w) => `<option value="${w}">${w}</option>`).join('');
+  $('#typo-grid').innerHTML = `
+    <div class="typo-row typo-head muted small">
+      <span>${tr('ui.sectie')}</span><span>${tr('ui.lettertype')}</span><span>${tr('ui.grootte')}</span><span>${tr('ui.dikte')}</span>
+    </div>` + SECTIES.map((s) => {
+      const v = { ...DEFAULT_TYPO[s], ...(inv.typografie?.[s] || {}) };
+      return `
+    <div class="typo-row">
+      <span class="typo-naam">${tr(`sec.${s}`)}</span>
+      <select class="select" data-typo="${s}" data-field="font" aria-label="${tr(`sec.${s}`)} ${tr('ui.lettertype')}">
+        ${Object.keys(FONTS).map((f) => `<option value="${esc(f)}" ${v.font === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}
+      </select>
+      <input class="input" type="number" min="6" max="40" step="0.5" data-typo="${s}" data-field="size" value="${v.size}" aria-label="${tr(`sec.${s}`)} ${tr('ui.grootte')}">
+      <select class="select" data-typo="${s}" data-field="weight" aria-label="${tr(`sec.${s}`)} ${tr('ui.dikte')}">
+        ${[300, 400, 500, 600, 700].map((w) => `<option value="${w}" ${Number(v.weight) === w ? 'selected' : ''}>${w}</option>`).join('')}
+      </select>
+    </div>`;
+    }).join('');
+}
+
+// ---------- Preview & validatie ----------
+
+function renderPreview() {
+  $('#sheet').innerHTML = renderSheet(current(), { lang: lang(), logo: state.settings.logo });
+}
+
+function updateErrors() {
+  const fouten = validate(current(), lang());
+  const box = $('#errors');
+  box.hidden = fouten.length === 0;
+  box.innerHTML = fouten.length
+    ? `<strong>${tr('ui.errTitel')}</strong><ul>${fouten.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`
+    : '';
+  return fouten;
+}
+
+// ---------- Wijzigingen & opslag ----------
+
+function changed({ rerenderLines = false } = {}) {
+  current().updatedAt = new Date().toISOString();
+  if (rerenderLines) renderLines(); else updateLineAmounts();
+  renderPreview();
+  updateErrors();
+  scheduleSave();
+}
+
+function scheduleSave() {
+  setStatus(tr('ui.opslaan'));
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(saveNow, 300);
+}
+
+// One save path for invoices and settings. A 409 means another tab saved first: reload instead of overwriting.
+async function persist({ keepalive = false } = {}) {
+  clearTimeout(state.saveTimer);
+  state.saveTimer = null;
+  const r = await store.save({ invoices: state.invoices, settings: state.settings }, { keepalive });
+  if (r === 'conflict') {
+    toast(lang() === 'en' ? 'Changed in another tab; reloading.' : 'Gewijzigd in een ander tabblad; opnieuw laden.', { tone: 'warn' });
+    setTimeout(() => location.reload(), 1200);
+  }
+  if (r === 'error') toast(tr('ui.opslagMislukt'), { tone: 'bad' });
+  return r === 'ok';
+}
+
+async function saveNow() {
+  const ok = await persist();
+  const tijd = new Date().toLocaleTimeString(lang() === 'en' ? 'en-GB' : 'nl-NL', { hour: '2-digit', minute: '2-digit' });
+  setStatus(ok ? tr('ui.opgeslagenOm', { tijd }) : tr('ui.opslagMislukt'));
+}
+
+function setStatus(text) {
+  $('#save-status').textContent = text;
+}
+
+// ---------- Acties ----------
+
+function newBlank() {
+  const inv = newInvoice({ settings: state.settings, bestaand: allNumbers() });
+  state.invoices.push(inv);
+  state.currentId = inv.id;
+  showTab('builder');
+  renderAll();
+  scheduleSave();
+}
+
+function fillDummy() {
+  const inv = current();
+  const voorbeeld = dummyInvoice({ settings: state.settings, bestaand: allNumbers(inv.id) });
+  Object.assign(inv, { ...voorbeeld, id: inv.id, nummer: invoiceNumber(voorbeeld.datum, allNumbers(inv.id)) });
+  renderAll();
+  scheduleSave();
+}
+
+function duplicateCurrent() {
+  const datum = todayISO();
+  const kopie = structuredClone(current());
+  Object.assign(kopie, {
+    id: crypto.randomUUID(),
+    datum,
+    nummer: invoiceNumber(datum, allNumbers()),
+    status: 'concept',
+    updatedAt: new Date().toISOString(),
+  });
+  kopie.regels = kopie.regels.map((r) => ({ ...r, id: crypto.randomUUID() }));
+  state.invoices.push(kopie);
+  state.currentId = kopie.id;
+  renderAll();
+  scheduleSave();
+}
+
+function regenerateNumber() {
+  const inv = current();
+  inv.nummer = invoiceNumber(inv.datum, allNumbers(inv.id));
+  $('#f-nummer').value = inv.nummer;
+  changed();
+}
+
+const yesNo = (text, okKey = 'ui.verwijderen') => ask({ title: text, ok: tr(okKey), cancel: lang() === 'en' ? 'Cancel' : 'Annuleren', tone: 'danger' });
+
+async function lineAction(action, idx) {
+  const r = current().regels;
+  if (action === 'line-del') {
+    if (r.length === 1 && !(await yesNo(tr('ui.bevestigLaatste')))) return;
+    r.splice(idx, 1);
+  }
+  if (action === 'line-dup') r.splice(idx + 1, 0, { ...structuredClone(r[idx]), id: crypto.randomUUID() });
+  if (action === 'line-up' && idx > 0) [r[idx - 1], r[idx]] = [r[idx], r[idx - 1]];
+  if (action === 'line-down' && idx < r.length - 1) [r[idx + 1], r[idx]] = [r[idx], r[idx + 1]];
+  if (action === 'line-add') r.push(newRegel({ tarief: state.settings.standaardTarief, datum: current().datum }));
+  changed({ rerenderLines: true });
+}
+
+// ---------- PDF, JSON-backup, logo ----------
+
+function exportPdf() {
+  const inv = current();
+  const fouten = updateErrors();
+  if (fouten.length) {
+    $('#errors').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setStatus(tr('ui.vulAan'));
+    return;
+  }
+  renderPreview();
+  // Chrome gebruikt de documenttitel als standaard bestandsnaam voor de PDF.
+  const vorigeTitel = document.title;
+  document.title = inv.nummer;
+  const klaar = () => {
+    document.title = vorigeTitel;
+    window.removeEventListener('afterprint', klaar);
+  };
+  window.addEventListener('afterprint', klaar);
+  window.print();
+}
+
+function downloadJson() {
+  const blob = new Blob([JSON.stringify(state.invoices, null, 2)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: `invoices-backup-${todayISO()}.json`,
+  });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importJson(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const lijst = (Array.isArray(data) ? data : [data]).filter((i) => i && Array.isArray(i.regels));
+    if (!lijst.length) throw new Error(tr('ui.geenFacturen'));
+    const bestaandeIds = new Set(state.invoices.map((i) => i.id));
+    for (const inv of lijst) {
+      if (!inv.id || bestaandeIds.has(inv.id)) inv.id = crypto.randomUUID();
+      state.invoices.push(inv);
+    }
+    state.currentId = lijst[0].id;
+    renderAll();
+    saveNow();
+    setStatus(tr('ui.geimporteerd', { n: lijst.length }));
+  } catch (err) {
+    setStatus(tr('ui.importMislukt', { fout: err.message }));
+  }
+}
+
+function readLogo(file) {
+  if (!file.type.startsWith('image/')) return;
+  if (file.size > MAX_LOGO_BYTES) {
+    setStatus(lang() === 'en' ? 'Logo is larger than 400 KB' : 'Logo is groter dan 400 KB');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.settings.logo = reader.result;
+    scheduleSave();
+    renderLogoPreview();
+    renderPreview();
+    setStatus(tr('ui.opgeslagen'));
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderLogoPreview() {
+  const el = $('#logo-preview');
+  if (!el) return;
+  el.innerHTML = state.settings.logo
+    ? `<img src="${state.settings.logo}" alt="">`
+    : `<span class="muted small">${tr('doc.logoPlaceholder')}</span>`;
+}
+
+// ---------- Lijst ----------
+
+function renderList() {
+  const q = ($('#zoek')?.value || '').trim().toLowerCase();
+  const rijen = [...state.invoices]
+    .sort((a, b) => (b.datum || '').localeCompare(a.datum || ''))
+    .filter((i) => !q || `${i.nummer} ${i.naar?.naam}`.toLowerCase().includes(q));
+
+  $('#lijst-leeg').hidden = state.invoices.length > 0;
+  $('#lijst-body').innerHTML = rijen.map((i) => {
+    const t_ = computeTotals(i);
+    return `
+    <tr>
+      <td class="nowrap"><strong>${esc(i.nummer)}</strong></td>
+      <td>${esc(i.naar?.naam) || '<span class="muted">–</span>'}</td>
+      <td class="nowrap">${fmtDate(i.datum, lang())}</td>
+      <td class="r nowrap">${fmtEUR(t_.totaal, lang())}</td>
+      <td>
+        <select data-status-id="${i.id}" aria-label="${esc(i.nummer)}" class="select status-select">
+          ${['concept', 'verstuurd', 'betaald'].map((s) => `<option value="${s}" ${i.status === s ? 'selected' : ''}>${tr(`ui.status.${s}`)}</option>`).join('')}
+        </select>
+      </td>
+      <td class="r">
+        <div class="acties-cell">
+          <button class="btn btn--sm" type="button" data-open="${i.id}">${tr('ui.openen')}</button>
+          <button class="btn btn--sm btn--ghost" type="button" data-dup="${i.id}">${tr('ui.dupliceer')}</button>
+          <button class="btn btn--sm btn--ghost btn--danger" type="button" data-del="${i.id}">${tr('ui.verwijderen')}</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" class="muted">${tr('ui.geenResultaat')}</td></tr>`;
+}
+
+// ---------- Instellingen ----------
+
+function fillSettingsForm() {
+  $$('#settings-form [data-set]').forEach((el) => {
+    const v = getPath(state.settings, el.dataset.set);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else el.value = v ?? '';
+  });
+}
+
+// ---------- Tabs ----------
+
+function showTab(name, { updateHash = true } = {}) {
+  const tab = ['builder', 'lijst', 'instellingen'].includes(name) ? name : 'builder';
+  selectTab($('#tabs'), tab);
+  $$('[role="tabpanel"]').forEach((p) => { p.hidden = p.id !== `panel-${tab}`; });
+  $('#btn-pdf').style.display = tab === 'builder' ? '' : 'none';
+  if (updateHash) history.replaceState(null, '', `#${tab}`);
+}
+
+// ---------- Events ----------
+
+function bindEvents() {
+  const form = $('#invoice-form');
+  initTabs($('#tabs'), (view) => showTab(view)); // shared tabs: click, arrows, Home, End
+
+  // Factuurvelden (data-path)
+  form.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.dataset.path) {
+      const inv = current();
+      let v;
+      if (el.type === 'checkbox') v = el.checked;
+      else if (el.type === 'number') v = el.value === '' ? 0 : Number(el.value);
+      else v = el.value;
+      setPath(inv, el.dataset.path, v);
+      if (el.dataset.path === 'datum') {
+        inv.nummer = invoiceNumber(inv.datum, allNumbers(inv.id));
+        $('#f-nummer').value = inv.nummer;
+      }
+      if (el.dataset.path === 'kor') renderLines();   // btw-kolom verandert
+      changed();
+    }
+    // Regelvelden
+    if (el.dataset.lf) {
+      const idx = Number(el.closest('.line').dataset.idx);
+      const r = current().regels[idx];
+      const f = el.dataset.lf;
+      r[f] = ['aantal', 'tarief', 'btw'].includes(f) ? Number(el.value || 0) : el.value;
+      changed();
+    }
+    // Typografie
+    if (el.dataset.typo) {
+      const inv = current();
+      inv.typografie ??= structuredClone(DEFAULT_TYPO);
+      const s = (inv.typografie[el.dataset.typo] ??= { ...DEFAULT_TYPO[el.dataset.typo] });
+      s[el.dataset.field] = el.dataset.field === 'font' ? el.value : Number(el.value);
+      changed();
+    }
+  });
+
+  // Knoppen (event delegation)
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+
+    if (b.dataset.lang) return setLanguage(b.dataset.lang);
+    if (b.id === 'btn-theme') return cycleTheme();
+    if (b.id === 'btn-pdf') return exportPdf();
+    if (b.id === 'logo-wis') {
+      state.settings.logo = null;
+      scheduleSave();
+      renderLogoPreview();
+      renderPreview();
+      return;
+    }
+    if (b.dataset.action?.startsWith('line-') && b.dataset.idx !== undefined) {
+      return lineAction(b.dataset.action, Number(b.dataset.idx));
+    }
+    switch (b.dataset.action) {
+      case 'new': return newBlank();
+      case 'dummy': return fillDummy();
+      case 'duplicate': return duplicateCurrent();
+      case 'renumber': return regenerateNumber();
+      case 'add-line': return lineAction('line-add');
+      case 'export-json': return downloadJson();
+    }
+
+    // Lijst-acties
+    if (b.dataset.open) {
+      state.currentId = b.dataset.open;
+      showTab('builder');
+      renderAll();
+    }
+    if (b.dataset.dup) {
+      state.currentId = b.dataset.dup;
+      duplicateCurrent();
+      showTab('builder');
+    }
+    if (b.dataset.del) {
+      const inv = state.invoices.find((i) => i.id === b.dataset.del);
+      if (inv) yesNo(tr('ui.bevestigVerwijder', { nummer: inv.nummer })).then((ok) => {
+        if (!ok) return;
+        state.invoices = state.invoices.filter((i) => i.id !== inv.id);
+        if (!state.invoices.length) state.invoices.push(newInvoice({ settings: state.settings }));
+        if (state.currentId === inv.id) state.currentId = state.invoices[0].id;
+        renderAll();
+        saveNow();
+      });
+    }
+  });
+
+  // Statuswijziging in de lijst
+  $('#lijst-body').addEventListener('change', (e) => {
+    const id = e.target.dataset.statusId;
+    if (!id) return;
+    state.invoices.find((i) => i.id === id).status = e.target.value;
+    scheduleSave();
+  });
+
+  $('#zoek').addEventListener('input', renderList);
+
+  $('#import-file').addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if (f) importJson(f);
+    e.target.value = '';
+  });
+
+  $('#logo-file').addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if (f) readLogo(f);
+    e.target.value = '';
+  });
+
+  // Instellingen
+  $('#settings-form').addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el.dataset.set) return;
+    const v = el.type === 'checkbox' ? el.checked
+      : el.type === 'number' ? Number(el.value || 0) : el.value;
+    setPath(state.settings, el.dataset.set, v);
+    scheduleSave();
+    setStatus(tr('ui.opgeslagen'));
+  });
+
+  // Sneltoetsen
+  document.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (!mod) return;
+    if (e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); }
+    if (e.key.toLowerCase() === 'p' && !e.shiftKey) { e.preventDefault(); exportPdf(); }
+  });
+
+  window.addEventListener('hashchange', () => showTab(location.hash.replace('#', ''), { updateHash: false }));
+  // closing the tab within the save delay still saves (keepalive outlives the page)
+  window.addEventListener('pagehide', () => { if (state.saveTimer) persist({ keepalive: true }); });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (state.settings.theme === 'system') applyTheme();
+  });
+}
+
+init();
