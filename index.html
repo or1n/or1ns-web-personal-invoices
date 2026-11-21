@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="nl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Invoices: fill in, live A4 preview, export to PDF. Dutch and English, KOR-proof.">
+<meta name="color-scheme" content="light dark">
+<title>Factuur builder</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/design/tokens.css?v=2">
+<link rel="stylesheet" href="/shared/design/layout.css?v=2">
+<link rel="stylesheet" href="/shared/design/components.css?v=7">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+<div class="frame">
+<header class="topbar no-print">
+  <div class="brand">
+    <img class="brand__icon" src="assets/icon.svg" alt="" width="28" height="28">
+    <div><h1 data-i18n="ui.brand">Invoices</h1><p class="brand__sub">Monoframe</p></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Onderdelen" id="tabs">
+    <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-i18n="ui.tab.builder">Builder</button>
+    <button class="tab" role="tab" id="tab-btn-lijst" aria-controls="panel-lijst" aria-selected="false" data-view="lijst" tabindex="-1" data-i18n="ui.tab.lijst">Facturen</button>
+    <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
+  </nav>
+  <div class="topbar__actions">
+    <div class="seg" role="group" aria-label="Taal / Language">
+      <button type="button" class="seg__btn" data-lang="nl" aria-pressed="true">NL</button>
+      <button type="button" class="seg__btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button type="button" class="btn btn--ghost btn--sm" id="btn-theme" aria-label="Thema wisselen">
+      <span id="theme-icon" aria-hidden="true">◐</span> <span id="theme-label" class="hide-sm"></span>
+    </button>
+    <span id="save-status" class="muted small hide-sm" aria-live="polite"></span>
+    <button id="btn-pdf" class="btn btn--primary" type="button" data-i18n="ui.pdf">Exporteer PDF</button>
+  </div>
+</header>
+
+<main class="ib">
+
+  <!-- ============ BUILDER ============ -->
+  <section id="panel-builder" role="tabpanel" aria-labelledby="tab-btn-builder" class="panel-view">
+    <div class="toolbar no-print">
+      <button class="btn btn--sm" type="button" data-action="new" data-i18n="ui.nieuw">Nieuwe factuur</button>
+      <button class="btn btn--sm" type="button" data-action="dummy" data-i18n="ui.voorbeeld">Voorbeeld invullen</button>
+      <button class="btn btn--sm" type="button" data-action="duplicate" data-i18n="ui.dupliceer">Dupliceren</button>
+      <span class="spacer"></span>
+      <button class="btn btn--ghost btn--sm" type="button" data-action="export-json" data-i18n="ui.backup">Backup (JSON)</button>
+      <label class="btn btn--ghost btn--sm file-btn"><span data-i18n="ui.importeer">Importeren</span><input type="file" accept="application/json" id="import-file" hidden></label>
+    </div>
+
+    <div class="builder">
+      <form id="invoice-form" class="ib-card form no-print" autocomplete="off" novalidate>
+
+        <fieldset>
+          <legend data-i18n="ui.factuur">Factuur</legend>
+          <div class="grid-2">
+            <label><span data-i18n="ui.factuurnummer">Factuurnummer</span>
+              <div class="inline">
+                <input class="input" id="f-nummer" data-path="nummer" readonly>
+                <button class="btn btn--sm" type="button" data-action="renumber" data-i18n-title="ui.nummerOpnieuw" title="Nummer opnieuw genereren">↻</button>
+              </div>
+            </label>
+            <label><span data-i18n="ui.status">Status</span>
+              <select class="select" data-path="status">
+                <option value="concept" data-i18n="ui.status.concept">Concept</option>
+                <option value="verstuurd" data-i18n="ui.status.verstuurd">Verstuurd</option>
+                <option value="betaald" data-i18n="ui.status.betaald">Betaald</option>
+              </select>
+            </label>
+            <label><span data-i18n="ui.factuurdatum">Factuurdatum</span>
+              <input class="input" type="date" data-path="datum" required>
+            </label>
+            <label><span data-i18n="ui.betaaltermijnDagen">Betaaltermijn (dagen)</span>
+              <input class="input" type="number" min="0" max="365" step="1" data-path="betaaltermijn" inputmode="numeric">
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" data-path="kor"> <span data-i18n="ui.kor">KOR</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="ui.klant">Klant</legend>
+          <div class="grid-2">
+            <label class="span-2"><span data-i18n="ui.naam">Naam</span> <input class="input" data-path="naar.naam" required placeholder="CLIENT COMPANY"></label>
+            <label><span data-i18n="ui.tav">T.a.v.</span> <input class="input" data-path="naar.tav" placeholder="Jane Doe"></label>
+            <label><span data-i18n="ui.kvk">KvK</span> <input class="input" data-path="naar.kvk" inputmode="numeric"></label>
+            <label class="span-2"><span data-i18n="ui.adres">Adres</span> <input class="input" data-path="naar.adres" placeholder="Client street 45"></label>
+            <label><span data-i18n="ui.postcodePlaats">Postcode en plaats</span> <input class="input" data-path="naar.postcode_plaats" placeholder="5678 CD CLIENT CITY"></label>
+            <label><span data-i18n="ui.email">E-mail</span> <input class="input" type="email" data-path="naar.email" placeholder="client@example.com"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="ui.project">Project of onderwerp</legend>
+          <label><span data-i18n="ui.project">Project of onderwerp</span> <input class="input" data-path="project" placeholder="Sample project"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="ui.regels">Regels</legend>
+          <div id="lines" class="lines"></div>
+          <button class="btn btn--sm" type="button" data-action="add-line" data-i18n="ui.regelToevoegen">+ Regel toevoegen</button>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="ui.korting">Korting</legend>
+          <div class="grid-3">
+            <label><span data-i18n="ui.kortingType">Type</span>
+              <select class="select" data-path="korting.type">
+                <option value="bedrag" data-i18n="ui.kortingBedrag">Vast bedrag (€)</option>
+                <option value="percent" data-i18n="ui.kortingPercent">Percentage (%)</option>
+              </select>
+            </label>
+            <label><span data-i18n="ui.kortingWaarde">Waarde</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-path="korting.waarde"></label>
+            <label><span data-i18n="ui.kortingOmschr">Omschrijving</span> <input class="input" data-path="korting.omschrijving" data-i18n-ph="ui.kortingPlaceholder"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="ui.betalingOpmerking">Betaling en opmerking</legend>
+          <div class="grid-2">
+            <label><span data-i18n="ui.iban">IBAN</span> <input class="input" data-path="van.iban"></label>
+            <label><span data-i18n="ui.tnvLabel">T.n.v.</span> <input class="input" data-path="van.tnv"></label>
+          </div>
+          <label><span data-i18n="ui.opmerking">Opmerking op de factuur</span> <textarea class="input" rows="2" data-path="opmerking"></textarea></label>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="ui.typografie">Typografie per sectie</legend>
+          <div class="typo-grid" id="typo-grid"></div>
+        </fieldset>
+
+        <div id="errors" class="errors" role="alert" hidden></div>
+      </form>
+
+      <div class="preview-col">
+        <div class="preview-head no-print">
+          <span class="muted small" data-i18n="ui.preview">Voorbeeld (A4)</span>
+          <span class="muted small hide-sm" data-i18n="ui.printHint">In het printvenster…</span>
+        </div>
+        <div id="sheet-wrap" class="sheet-wrap">
+          <div id="sheet" class="sheet"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FACTUREN ============ -->
+  <section id="panel-lijst" role="tabpanel" aria-labelledby="tab-btn-lijst" class="panel-view" hidden>
+    <div class="ib-card">
+      <div class="list-head">
+        <h2 data-i18n="ui.alleFacturen">Alle facturen</h2>
+        <label class="search-box"><input class="input" type="search" id="zoek" data-i18n-ph="ui.zoek" placeholder="Zoek op nummer of klant" aria-label="Zoek facturen"></label>
+      </div>
+      <div class="table-scroll">
+        <table class="list">
+          <thead>
+            <tr><th data-i18n="doc.nummer">Nummer</th><th data-i18n="ui.klant">Klant</th><th data-i18n="ui.factuurdatum">Datum</th><th class="r" data-i18n="ui.bedrag">Totaal</th><th data-i18n="ui.status">Status</th><th class="r"></th></tr>
+          </thead>
+          <tbody id="lijst-body"></tbody>
+        </table>
+      </div>
+      <p id="lijst-leeg" class="muted" data-i18n="ui.leeg" hidden>Nog geen facturen opgeslagen.</p>
+    </div>
+  </section>
+
+  <!-- ============ INSTELLINGEN ============ -->
+  <section id="panel-instellingen" role="tabpanel" aria-labelledby="tab-btn-instellingen" class="panel-view" hidden>
+    <form id="settings-form" class="ib-card form" autocomplete="off">
+      <fieldset>
+        <legend data-i18n="ui.jouwGegevens">Jouw gegevens (Van)</legend>
+        <div class="grid-2">
+          <label><span data-i18n="ui.naam">Naam</span> <input class="input" data-set="seller.naam"></label>
+          <label><span data-i18n="ui.kvk">KvK</span> <input class="input" data-set="seller.kvk" inputmode="numeric"></label>
+          <label class="span-2"><span data-i18n="ui.adres">Adres</span> <input class="input" data-set="seller.adres"></label>
+          <label><span data-i18n="ui.postcodePlaats">Postcode en plaats</span> <input class="input" data-set="seller.postcode_plaats"></label>
+          <label><span data-i18n="ui.email">E-mail</span> <input class="input" type="email" data-set="seller.email"></label>
+          <label><span data-i18n="ui.iban">IBAN</span> <input class="input" data-set="seller.iban"></label>
+          <label><span data-i18n="ui.tnvLabel">T.n.v.</span> <input class="input" data-set="seller.tnv"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="ui.logo">Logo</legend>
+        <div class="logo-row">
+          <div id="logo-preview" class="logo-preview"></div>
+          <div class="logo-acties">
+            <label class="btn btn--sm file-btn"><span data-i18n="ui.logoKies">Logo kiezen</span><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" id="logo-file" hidden></label>
+            <button type="button" class="btn btn--ghost btn--sm" id="logo-wis" data-i18n="ui.logoWis">Logo verwijderen</button>
+          </div>
+        </div>
+        <p class="muted small" data-i18n="ui.logoUitleg">Je logo blijft alleen op deze pc.</p>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="ui.standaarden">Standaarden voor nieuwe facturen</legend>
+        <div class="grid-2">
+          <label><span data-i18n="ui.betaaltermijnDagen">Betaaltermijn (dagen)</span> <input class="input" type="number" min="0" data-set="betaaltermijn"></label>
+          <label><span data-i18n="ui.standaardTarief">Standaardtarief (€/uur)</span> <input class="input" type="number" min="0" step="0.01" data-set="standaardTarief"></label>
+        </div>
+        <label class="check"><input type="checkbox" data-set="kor"> <span data-i18n="ui.kor">KOR</span></label>
+      </fieldset>
+      <p class="muted small" data-i18n="ui.instUitleg">Instellingen staan alleen op deze pc.</p>
+    </form>
+  </section>
+
+</main>
+</div>
+<script type="module" src="js/app.mjs?v=1"></script>
+</body>
+</html>

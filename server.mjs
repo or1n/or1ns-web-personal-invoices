@@ -1,0 +1,96 @@
+// Local server for Invoices (Monoframe invoice builder). Node built-ins and the shared helpers only.
+// Data lives in data/ (git-ignored):
+//   invoices.json             { v, saved, invoices: [...], settings: {...} }  (the schema is in js/calc.mjs)
+//   backups/invoices-<day>.json   one copy per day, made before the first change of that day
+// It answers only on this PC and only to its own page (shared guard).
+//
+// Run:   node server.mjs      then open http://localhost:8770
+import { createServer } from "node:http";
+import { mkdir, copyFile, stat } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { send, readJson, serveFile, guard } from "../../shared/node/http.mjs";
+import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
+
+const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
+const SHARED = resolve(ROOT, "..", "..", "shared");
+const DATA = join(ROOT, "data");
+const FILE = join(DATA, "invoices.json");
+const BACKUPS = join(DATA, "backups");
+const PORT = Number(process.env.PORT) || 8770;
+const HEADER = "x-invoices-app";
+const MAX_LOGO = 600_000; // a 400 KB picture as a data URL
+
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+const httpError = (status, message) => Object.assign(new Error(message), { status });
+
+async function readData() {
+  const f = await readJsonFile(FILE, null);
+  return { invoices: Array.isArray(f?.invoices) ? f.invoices : [], settings: isObj(f?.settings) ? f.settings : {}, saved: f?.saved || null };
+}
+
+// Light checks only: the page owns the invoice rules (calc.mjs validates before a PDF is made).
+function cleanInvoice(inv) {
+  if (!isObj(inv) || typeof inv.id !== "string" || !/^[\w-]{1,64}$/.test(inv.id) || !Array.isArray(inv.regels)) return null;
+  return { ...inv, regels: inv.regels.filter(isObj).slice(0, 500) };
+}
+function cleanSettings(s) {
+  const out = isObj(s) ? { ...s } : {};
+  if (out.logo != null && !(typeof out.logo === "string" && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(out.logo) && out.logo.length <= MAX_LOGO)) out.logo = null;
+  return out;
+}
+
+// Writes go one at a time. `base` is the `saved` stamp the page read: if the file changed since (another tab),
+// the write is refused with 409 and the page reloads, so nothing is overwritten.
+let queue = Promise.resolve();
+const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; };
+const writeData = (body) => serial(async () => {
+  const before = await readData();
+  if (body.base !== undefined && before.saved && body.base !== before.saved) throw httpError(409, "Changed in another tab; reloading.");
+  const invoices = Array.isArray(body.invoices) ? body.invoices.slice(0, 5000).map(cleanInvoice).filter(Boolean) : before.invoices;
+  const settings = isObj(body.settings) ? cleanSettings(body.settings) : before.settings;
+  await mkdir(BACKUPS, { recursive: true });
+  const day = new Date().toISOString().slice(0, 10), copy = join(BACKUPS, `invoices-${day}.json`);
+  if (before.saved && !(await stat(copy).catch(() => null))) await copyFile(FILE, copy);
+  const saved = new Date().toISOString();
+  await writeAtomic(FILE, JSON.stringify({ v: 1, saved, invoices, settings }, null, 2) + "\n");
+  return { ok: true, saved, count: invoices.length };
+});
+
+async function api(req, res, url) {
+  const p = url.pathname;
+  if (req.method === "GET" && p === "/api/state") return send(res, 200, await readData());
+  if (req.method === "POST" && p === "/api/state") {
+    const body = await readJson(req);
+    if (!Array.isArray(body.invoices) && !isObj(body.settings)) return send(res, 400, { error: "Nothing to save" });
+    return send(res, 200, await writeData(body));
+  }
+  return send(res, 404, { error: "Not found" });
+}
+
+const server = createServer(async (req, res) => {
+  try {
+    const blocked = guard(req, { port: PORT, header: HEADER });
+    if (blocked) return send(res, 403, { error: blocked });
+    const url = new URL(req.url, `http://localhost:${PORT}`);
+    if (url.pathname.startsWith("/api/")) return await api(req, res, url);
+    if (url.pathname.startsWith("/shared/")) {
+      const rel = decodeURIComponent(url.pathname.slice("/shared/".length));
+      if (!/^(design|js)\//.test(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
+      return await serveFile(res, SHARED, rel);
+    }
+    let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    if (!rel || rel.endsWith("/")) rel += "index.html";
+    if (!/^(index\.html|css\/[\w.-]+\.css|js\/[\w.-]+\.mjs|fonts\/[\w.-]+\.woff2|assets\/[\w.-]+\.(svg|png))$/.test(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
+    return await serveFile(res, ROOT, rel);
+  } catch (err) {
+    if (err.code === "ENOENT") return send(res, 404, "Not found", "text/plain; charset=utf-8");
+    if (!err.status) console.error(err);
+    send(res, err.status || 500, { error: err.message });
+  }
+});
+
+server.listen(PORT, "127.0.0.1", () => {
+  console.log(`Invoices: http://localhost:${PORT}`);
+  console.log(`Data folder: ${DATA}`);
+});
