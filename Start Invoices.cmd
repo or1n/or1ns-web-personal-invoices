@@ -10,6 +10,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if /i not "%~1"=="/noopen" start "" http://localhost:8770
+if /i not "%~1"=="/noopen" start "" http://localhost:8772
 node server.mjs
 pause

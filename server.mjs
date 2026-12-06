@@ -6,6 +6,8 @@
 //
 // Run:   node server.mjs      then open http://localhost:8770
 import { createServer } from "node:http";
+import { shield } from "../../shared/node/guard.mjs";
+import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { mkdir, copyFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,10 +16,12 @@ import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
-const DATA = join(ROOT, "data");
+const LEGACY_DATA = join(ROOT, "data");
+const DATA = userDataDir({ suite: "PersonalSuite", app: "invoices", legacy: LEGACY_DATA });   // your data lives in your AppData (PersonalSuite); the old folder is only copied from, once
+const STORE = { suite: "PersonalSuite", app: "invoices", dir: DATA }; startMirror(STORE);
 const FILE = join(DATA, "invoices.json");
 const BACKUPS = join(DATA, "backups");
-const PORT = Number(process.env.PORT) || 8770;
+const PORT = Number(process.env.PORT) || 8772;   // 8770 is the MSClassic hub
 const HEADER = "x-invoices-app";
 const MAX_LOGO = 600_000; // a 400 KB picture as a data URL
 
@@ -69,10 +73,12 @@ async function api(req, res, url) {
 }
 
 const server = createServer(async (req, res) => {
+  if (shield(req, res)) return;   // privacy headers, robots.txt, no scrapers, human-pace limit for anyone but this PC
   try {
     const blocked = guard(req, { port: PORT, header: HEADER });
     if (blocked) return send(res, 403, { error: blocked });
     const url = new URL(req.url, `http://localhost:${PORT}`);
+    if (url.pathname.startsWith("/api/storage") && await storageRoutes(req, res, url.pathname, STORE, { send: (r, st, b) => send(r, st, b), readJson })) return;
     if (url.pathname.startsWith("/api/")) return await api(req, res, url);
     if (url.pathname.startsWith("/shared/")) {
       const rel = decodeURIComponent(url.pathname.slice("/shared/".length));
