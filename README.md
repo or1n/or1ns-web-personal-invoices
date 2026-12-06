@@ -4,7 +4,7 @@ Fill in an invoice, see the live A4 preview, and export it to PDF. Dutch and Eng
 This is the invoice builder from the "Factuur automatisering Monoframe" work, now part of `web-apps`. It runs locally,
 keeps its data on this PC and uses the shared UI in `../../shared`.
 
-**Start:** double-click `Start Invoices.cmd` (or run `node server.mjs`), then open http://localhost:8770.
+**Start:** double-click `Start Invoices.cmd` (or run `node server.mjs`), then open http://localhost:8772.
 **Test:** `node --test tests/calc.test.mjs`
 
 ## What it does
