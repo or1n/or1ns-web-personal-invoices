@@ -10,7 +10,7 @@ import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { mkdir, copyFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { send, readJson, serveFile, guard } from "../../shared/node/http.mjs";
 import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 
@@ -21,7 +21,7 @@ const DATA = userDataDir({ suite: "PersonalSuite", app: "invoices", legacy: LEGA
 const STORE = { suite: "PersonalSuite", app: "invoices", dir: DATA }; startMirror(STORE);
 const FILE = join(DATA, "invoices.json");
 const BACKUPS = join(DATA, "backups");
-const PORT = Number(process.env.PORT) || 8772;   // 8770 is the MSClassic hub
+const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8772;   // 8770 is the MSClassic hub
 const HEADER = "x-invoices-app";
 const MAX_LOGO = 600_000; // a 400 KB picture as a data URL
 
@@ -72,7 +72,7 @@ async function api(req, res, url) {
   return send(res, 404, { error: "Not found" });
 }
 
-const server = createServer(async (req, res) => {
+export const handler = async (req, res) => {
   if (shield(req, res)) return;   // privacy headers, robots.txt, no scrapers, human-pace limit for anyone but this PC
   try {
     const blocked = guard(req, { port: PORT, header: HEADER });
@@ -94,9 +94,10 @@ const server = createServer(async (req, res) => {
     if (!err.status) console.error(err);
     send(res, err.status || 500, { error: err.message });
   }
-});
+};
 
-server.listen(PORT, "127.0.0.1", () => {
+// run on its own, or mounted by the personal suite server (one port for every personal app)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) createServer(handler).listen(PORT, "127.0.0.1", () => {
   console.log(`Invoices: http://localhost:${PORT}`);
   console.log(`Data folder: ${DATA}`);
 });
