@@ -9,6 +9,7 @@ import * as store from './store.mjs';
 import { ask } from '/shared/js/dialog.mjs';
 import { toast, initFeedback } from '/shared/js/feedback.mjs';
 import { initTabs, selectTab } from '/shared/js/ui.mjs';
+import { getPref, setPref } from '/shared/js/suite-prefs.mjs';
 import { renderSheet } from './render.mjs';
 import { t, setLang } from './i18n.mjs';
 
@@ -56,7 +57,13 @@ async function init() {
     return;
   }
   state.settings = data.settings;
+  // language and theme are shared by every personal app (suite bar): the suite's choice wins over this app's old setting
+  state.settings.lang = getPref('lang'); state.settings.theme = getPref('theme');
   setLang(state.settings.lang);
+  addEventListener('suite:prefs', () => {
+    if (state.settings.theme !== getPref('theme')) { state.settings.theme = getPref('theme'); applyTheme(); }
+    if (lang() !== getPref('lang')) { state.settings.lang = getPref('lang'); applyLanguage(); renderAll(); renderTypoGrid(); }
+  });
   state.invoices = data.invoices;
   if (!state.invoices.length) {
     state.invoices.push(dummyInvoice({ settings: state.settings }));
@@ -110,16 +117,16 @@ function renderThemeButton() {
 }
 
 function cycleTheme() {
-  const volgorde = ['system', 'light', 'dark'];
-  const i = volgorde.indexOf(state.settings.theme);
-  state.settings.theme = volgorde[(i + 1) % volgorde.length];
+  state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
   scheduleSave();
+  setPref('theme', state.settings.theme);
   applyTheme();
 }
 
 function setLanguage(l) {
   if (l === lang()) return;
   state.settings.lang = l;
+  setPref('lang', l);
   scheduleSave();
   applyLanguage();
   renderAll();
