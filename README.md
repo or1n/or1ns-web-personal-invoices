@@ -1,5 +1,7 @@
 # Invoices (Monoframe)
 
+> **How this is made:** I am a software developer (or1n). I build and learn in the open, and I use Claude (Anthropic) as a coding assistant: for drafting, reviewing and explaining code. I write, test and decide on every change myself. This is stated openly, not hidden.
+
 Fill in an invoice, see the live A4 preview, and export it to PDF. Dutch and English, light and dark, KOR-proof.
 This is the invoice builder from the "Factuur automatisering Monoframe" work, now part of `web-apps`. It runs locally,
 keeps its data on this PC and uses the shared UI in `../../shared`.
