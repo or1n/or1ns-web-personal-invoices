@@ -158,8 +158,13 @@ table.list td.r, table.list th.r { text-align: right; }
     display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; border: 0 !important;
     background: #fff !important; box-shadow: none !important; overflow: visible !important; max-height: none !important; position: static !important; zoom: 1 !important;
   }
-  .sheet { width: 210mm; min-height: 0; box-shadow: none; margin: 0; zoom: 1 !important; }
-  .doc { min-height: 0; padding: 16mm 16mm 14mm; }
+  html, body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
+  /* only the line of boxes that leads to the sheet is printed: no Export PDF button, Top/Footer bar, footer or other shell parts */
+  :has(#sheet) > :not(:has(#sheet)):not(#sheet) { display: none !important; }
+  body :has(#sheet) { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; border: 0 !important; transform: none !important; zoom: 1 !important; grid-template-columns: none !important; }
+  /* the printed page is the preview sheet itself: same width, same padding, same height as on screen */
+  .sheet { width: 210mm !important; max-width: none !important; min-height: 0 !important; box-shadow: none !important; margin: 0 !important; zoom: 1 !important; transform: none !important; }
+  .doc { box-sizing: border-box !important; min-height: 296.8mm !important; padding: 16mm 16mm 14mm !important; }
   .doc, .doc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .doc .regels thead { display: table-header-group; }
   .doc-foot { position: relative; }
