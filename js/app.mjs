@@ -92,8 +92,8 @@ function renderAll() {
 function applyLanguage() {
   setLang(lang());
   document.documentElement.lang = lang();
-  document.title = lang() === 'en' ? 'Invoice builder' : 'Factuur builder';
-  $$('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); });
+  document.title = lang() === 'en' ? 'Invoices and Quotes' : 'Facturen en offertes';
+  $$('[data-i18n]').forEach((el) => { (el.querySelector('.tab__txt') || el).textContent = tr(el.dataset.i18n); });   // a header tab keeps its icon
   $$('[data-i18n-ph]').forEach((el) => { el.placeholder = tr(el.dataset.i18nPh); });
   $$('[data-i18n-title]').forEach((el) => { el.title = tr(el.dataset.i18nTitle); });
   $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang())));
@@ -109,6 +109,7 @@ function applyTheme() {
 }
 
 function renderThemeButton() {
+  if (!$('#btn-theme')) return;   // the theme button lives in the shared header
   const th = state.settings?.theme || 'system';
   const icon = { system: '◐', light: '☀', dark: '☾' }[th];
   $('#theme-icon').textContent = icon;
