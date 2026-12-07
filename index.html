@@ -5,12 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Invoices: fill in, live A4 preview, export to PDF. Dutch and English, KOR-proof.">
 <meta name="color-scheme" content="light dark">
-<title>Factuur builder</title>
+<title>Invoices and Quotes</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/shared/design/tokens.css?v=2">
-<link rel="stylesheet" href="/shared/design/layout.css?v=2">
-<link rel="stylesheet" href="/shared/design/components.css?v=7">
-<link rel="stylesheet" href="/shared/design/forms.css">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=1">
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="css/app.css?v=4">
 </head>
@@ -22,18 +19,11 @@
     <div><h1 data-i18n="ui.brand">Invoices</h1><p class="brand__sub">Monoframe</p></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Onderdelen" id="tabs">
-    <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-i18n="ui.tab.builder">Builder</button>
-    <button class="tab" role="tab" id="tab-btn-lijst" aria-controls="panel-lijst" aria-selected="false" data-view="lijst" tabindex="-1" data-i18n="ui.tab.lijst">Facturen</button>
-    <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
+    <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-icon="✎" data-i18n="ui.tab.builder">Builder</button>
+    <button class="tab" role="tab" id="tab-btn-lijst" aria-controls="panel-lijst" aria-selected="false" data-view="lijst" data-icon="☰" tabindex="-1" data-i18n="ui.tab.lijst">Facturen</button>
+    <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" data-icon="⚙" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
   </nav>
   <div class="topbar__actions">
-    <div class="seg" role="group" aria-label="Taal / Language">
-      <button type="button" class="seg__btn" data-lang="nl" aria-pressed="true">NL</button>
-      <button type="button" class="seg__btn" data-lang="en" aria-pressed="false">EN</button>
-    </div>
-    <button type="button" class="btn btn--ghost btn--sm" id="btn-theme" aria-label="Thema wisselen">
-      <span id="theme-icon" aria-hidden="true">◐</span> <span id="theme-label" class="hide-sm"></span>
-    </button>
     <span id="save-status" class="muted small hide-sm" aria-live="polite"></span>
     <button id="btn-pdf" class="btn btn--primary" type="button" data-i18n="ui.pdf">Exporteer PDF</button>
   </div>
