@@ -1,15 +1,5 @@
 @echo off
-rem Invoices launcher: starts the local server in this window and opens the page.
-rem Keep this window open while you use the page. Close it (or press Ctrl+C) to stop the server.
-rem "Start Invoices.cmd" /noopen starts the server without opening the page.
-title Invoices server
-cd /d "%~dp0"
-where node >nul 2>nul
-if errorlevel 1 (
-  echo Node.js was not found. Install Node.js 20 or newer from https://nodejs.org and start this file again.
-  pause
-  exit /b 1
-)
-if /i not "%~1"=="/noopen" start "" http://localhost:8772
-node server.mjs
-pause
+title Invoices
+rem Invoices lives in the Personal suite (port 8780): open its page, then start the suite.
+if /i not "%~1"=="/noopen" start "" http://localhost:8780/invoices/
+call "%~dp0..\..\personal\tray\Start Personal.cmd" /noopen
