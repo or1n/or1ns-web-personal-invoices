@@ -11,6 +11,7 @@ import { toast, initFeedback } from '/shared/js/feedback.mjs';
 import { initTabs, selectTab } from '/shared/js/ui.mjs';
 import { getPref, setPref } from '/shared/js/suite-prefs.mjs';
 import { renderSheet } from './render.mjs';
+import { html, fresh } from '/shared/js/view.mjs';
 import { t, setLang } from './i18n.mjs';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -30,9 +31,6 @@ const lang = () => state.settings.lang;
 const tr = (key, vars) => t(lang(), key, vars);
 const allNumbers = (exceptId) => state.invoices.filter((i) => i.id !== exceptId).map((i) => i.nummer);
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-}[c]));
 
 // ---------- Pad-helpers voor geneste velden (bv. "naar.naam") ----------
 
@@ -53,7 +51,7 @@ async function init() {
   let data;
   try { data = await store.load(); }
   catch {
-    $('main').innerHTML = '<p class="ib-card" style="padding:16px">De server is niet bereikbaar. Start <strong>Start Invoices.cmd</strong> en laad de pagina opnieuw. / The server cannot be reached: start <strong>Start Invoices.cmd</strong> and reload.</p>';
+    fresh(html`<p class="ib-card" style="padding:16px">De server is niet bereikbaar. Start <strong>Start Invoices.cmd</strong> en laad de pagina opnieuw. / The server cannot be reached: start <strong>Start Invoices.cmd</strong> and reload.</p>`, $('main'));
     return;
   }
   state.settings = data.settings;
@@ -149,31 +147,31 @@ function renderForm() {
   updateErrors();
 }
 
-function lineHtml(r, i, inv, bedrag) {
-  const eenheden = EENHEDEN.map((e) => `<option value="${e}" ${r.eenheid === e ? 'selected' : ''}>${e}</option>`).join('');
-  const btw = BTW_TARIEVEN.map((b) => `<option value="${b}" ${Number(r.btw) === b ? 'selected' : ''}>${b}%</option>`).join('');
-  return `
-  <div class="line" data-idx="${i}">
+function lineView(r, i, inv, bedrag) {
+  const eenheden = EENHEDEN.map((e) => html`<option value=${e} ?selected=${r.eenheid === e}>${e}</option>`);
+  const btw = BTW_TARIEVEN.map((b) => html`<option value=${b} ?selected=${Number(r.btw) === b}>${b}%</option>`);
+  return html`
+  <div class="line" data-idx=${i}>
     <div class="l-top">
       <label><span>${tr('ui.omschrijving')}</span>
-        <input class="input" data-lf="omschrijving" value="${esc(r.omschrijving)}" maxlength="160">
+        <input class="input" data-lf="omschrijving" .value=${String(r.omschrijving ?? '')} maxlength="160">
       </label>
       <div class="l-acties">
-        <button class="btn btn--sm btn--ghost" type="button" data-action="line-up" data-idx="${i}" aria-label="${tr('ui.regelOmhoog')}" ${i === 0 ? 'disabled' : ''}>↑</button>
-        <button class="btn btn--sm btn--ghost" type="button" data-action="line-down" data-idx="${i}" aria-label="${tr('ui.regelOmlaag')}" ${i === inv.regels.length - 1 ? 'disabled' : ''}>↓</button>
-        <button class="btn btn--sm btn--ghost" type="button" data-action="line-dup" data-idx="${i}" aria-label="${tr('ui.regelDupliceer')}">⧉</button>
-        <button class="btn btn--sm btn--ghost btn--danger" type="button" data-action="line-del" data-idx="${i}" aria-label="${tr('ui.regelVerwijder')}">✕</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-action="line-up" data-idx=${i} aria-label=${tr('ui.regelOmhoog')} ?disabled=${i === 0}>↑</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-action="line-down" data-idx=${i} aria-label=${tr('ui.regelOmlaag')} ?disabled=${i === inv.regels.length - 1}>↓</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-action="line-dup" data-idx=${i} aria-label=${tr('ui.regelDupliceer')}>⧉</button>
+        <button class="btn btn--sm btn--ghost btn--danger" type="button" data-action="line-del" data-idx=${i} aria-label=${tr('ui.regelVerwijder')}>✕</button>
       </div>
     </div>
     <label><span>${tr('ui.toelichting')}</span>
-      <input class="input" data-lf="toelichting" value="${esc(r.toelichting)}" maxlength="240">
+      <input class="input" data-lf="toelichting" .value=${String(r.toelichting ?? '')} maxlength="240">
     </label>
-    <div class="l-grid ${inv.kor ? '' : 'five'}">
-      <label><span>${tr('ui.dienstdatum')}</span> <input class="input" type="date" data-lf="datum" value="${esc(r.datum)}"></label>
-      <label><span>${tr('doc.aantal')}</span> <input class="input" type="number" min="0" step="0.25" inputmode="decimal" data-lf="aantal" value="${esc(r.aantal)}"></label>
+    <div class=${`l-grid ${inv.kor ? '' : 'five'}`}>
+      <label><span>${tr('ui.dienstdatum')}</span> <input class="input" type="date" data-lf="datum" .value=${String(r.datum ?? '')}></label>
+      <label><span>${tr('doc.aantal')}</span> <input class="input" type="number" min="0" step="0.25" inputmode="decimal" data-lf="aantal" .value=${String(r.aantal ?? '')}></label>
       <label><span>${tr('ui.eenheid')}</span> <select class="select" data-lf="eenheid">${eenheden}</select></label>
-      <label><span>${tr('ui.tarief')}</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-lf="tarief" value="${esc(r.tarief)}"></label>
-      ${inv.kor ? '' : `<label><span>${tr('ui.btw')}</span> <select class="select" data-lf="btw">${btw}</select></label>`}
+      <label><span>${tr('ui.tarief')}</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-lf="tarief" .value=${String(r.tarief ?? '')}></label>
+      ${inv.kor ? '' : html`<label><span>${tr('ui.btw')}</span> <select class="select" data-lf="btw">${btw}</select></label>`}
     </div>
     <div class="l-foot">
       <span class="muted small">${tr('ui.bedrag')}</span>
@@ -185,9 +183,9 @@ function lineHtml(r, i, inv, bedrag) {
 function renderLines() {
   const inv = current();
   const t_ = computeTotals(inv);
-  $('#lines').innerHTML = inv.regels
-    .map((r, i) => lineHtml(r, i, inv, t_.regels[i].bedrag))
-    .join('') || `<p class="muted small">${tr('ui.geenRegels')}</p>`;
+  fresh(inv.regels.length
+    ? inv.regels.map((r, i) => lineView(r, i, inv, t_.regels[i].bedrag))
+    : html`<p class="muted small">${tr('ui.geenRegels')}</p>`, $('#lines'));
 }
 
 function updateLineAmounts() {
@@ -201,32 +199,29 @@ function updateLineAmounts() {
 // Typografie: per sectie lettertype, grootte en dikte. Geldt voor deze factuur.
 function renderTypoGrid() {
   const inv = current();
-  const fontOpties = Object.keys(FONTS).map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
-  const dikteOpties = [300, 400, 500, 600, 700]
-    .map((w) => `<option value="${w}">${w}</option>`).join('');
-  $('#typo-grid').innerHTML = `
+  fresh(html`
     <div class="typo-row typo-head muted small">
       <span>${tr('ui.sectie')}</span><span>${tr('ui.lettertype')}</span><span>${tr('ui.grootte')}</span><span>${tr('ui.dikte')}</span>
-    </div>` + SECTIES.map((s) => {
+    </div>${SECTIES.map((s) => {
       const v = { ...DEFAULT_TYPO[s], ...(inv.typografie?.[s] || {}) };
-      return `
+      return html`
     <div class="typo-row">
       <span class="typo-naam">${tr(`sec.${s}`)}</span>
-      <select class="select" data-typo="${s}" data-field="font" aria-label="${tr(`sec.${s}`)} ${tr('ui.lettertype')}">
-        ${Object.keys(FONTS).map((f) => `<option value="${esc(f)}" ${v.font === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}
+      <select class="select" data-typo=${s} data-field="font" aria-label=${`${tr(`sec.${s}`)} ${tr('ui.lettertype')}`}>
+        ${Object.keys(FONTS).map((f) => html`<option value=${f} ?selected=${v.font === f}>${f}</option>`)}
       </select>
-      <input class="input" type="number" min="6" max="40" step="0.5" data-typo="${s}" data-field="size" value="${v.size}" aria-label="${tr(`sec.${s}`)} ${tr('ui.grootte')}">
-      <select class="select" data-typo="${s}" data-field="weight" aria-label="${tr(`sec.${s}`)} ${tr('ui.dikte')}">
-        ${[300, 400, 500, 600, 700].map((w) => `<option value="${w}" ${Number(v.weight) === w ? 'selected' : ''}>${w}</option>`).join('')}
+      <input class="input" type="number" min="6" max="40" step="0.5" data-typo=${s} data-field="size" .value=${String(v.size)} aria-label=${`${tr(`sec.${s}`)} ${tr('ui.grootte')}`}>
+      <select class="select" data-typo=${s} data-field="weight" aria-label=${`${tr(`sec.${s}`)} ${tr('ui.dikte')}`}>
+        ${[300, 400, 500, 600, 700].map((w) => html`<option value=${w} ?selected=${Number(v.weight) === w}>${w}</option>`)}
       </select>
     </div>`;
-    }).join('');
+    })}`, $('#typo-grid'));
 }
 
 // ---------- Preview & validatie ----------
 
 function renderPreview() {
-  $('#sheet').innerHTML = renderSheet(current(), { lang: lang(), logo: state.settings.logo });
+  fresh(renderSheet(current(), { lang: lang(), logo: state.settings.logo }), $('#sheet'));
   fitToA4();
 }
 
@@ -257,9 +252,9 @@ function updateErrors() {
   const fouten = validate(current(), lang());
   const box = $('#errors');
   box.hidden = fouten.length === 0;
-  box.innerHTML = fouten.length
-    ? `<strong>${tr('ui.errTitel')}</strong><ul>${fouten.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`
-    : '';
+  fresh(fouten.length
+    ? html`<strong>${tr('ui.errTitel')}</strong><ul>${fouten.map((f) => html`<li>${f}</li>`)}</ul>`
+    : '', box);
   return fouten;
 }
 
@@ -431,9 +426,9 @@ function readLogo(file) {
 function renderLogoPreview() {
   const el = $('#logo-preview');
   if (!el) return;
-  el.innerHTML = state.settings.logo
-    ? `<img src="${state.settings.logo}" alt="">`
-    : `<span class="muted small">${tr('doc.logoPlaceholder')}</span>`;
+  fresh(state.settings.logo
+    ? html`<img src=${state.settings.logo} alt="">`
+    : html`<span class="muted small">${tr('doc.logoPlaceholder')}</span>`, el);
 }
 
 // ---------- Lijst ----------
@@ -445,28 +440,28 @@ function renderList() {
     .filter((i) => !q || `${i.nummer} ${i.naar?.naam}`.toLowerCase().includes(q));
 
   $('#lijst-leeg').hidden = state.invoices.length > 0;
-  $('#lijst-body').innerHTML = rijen.map((i) => {
+  fresh(rijen.length ? rijen.map((i) => {
     const t_ = computeTotals(i);
-    return `
+    return html`
     <tr>
-      <td class="nowrap"><strong>${esc(i.nummer)}</strong></td>
-      <td>${esc(i.naar?.naam) || '<span class="muted">–</span>'}</td>
+      <td class="nowrap"><strong>${i.nummer}</strong></td>
+      <td>${i.naar?.naam || html`<span class="muted">–</span>`}</td>
       <td class="nowrap">${fmtDate(i.datum, lang())}</td>
       <td class="r nowrap">${fmtEUR(t_.teBetalen, lang())}</td>
       <td>
-        <select data-status-id="${i.id}" aria-label="${esc(i.nummer)}" class="select status-select">
-          ${['concept', 'verstuurd', 'betaald'].map((s) => `<option value="${s}" ${i.status === s ? 'selected' : ''}>${tr(`ui.status.${s}`)}</option>`).join('')}
+        <select data-status-id=${i.id} aria-label=${i.nummer ?? ''} class="select status-select">
+          ${['concept', 'verstuurd', 'betaald'].map((s) => html`<option value=${s} ?selected=${i.status === s}>${tr(`ui.status.${s}`)}</option>`)}
         </select>
       </td>
       <td class="r">
         <div class="acties-cell">
-          <button class="btn btn--sm" type="button" data-open="${i.id}">${tr('ui.openen')}</button>
-          <button class="btn btn--sm btn--ghost" type="button" data-dup="${i.id}">${tr('ui.dupliceer')}</button>
-          <button class="btn btn--sm btn--ghost btn--danger" type="button" data-del="${i.id}">${tr('ui.verwijderen')}</button>
+          <button class="btn btn--sm" type="button" data-open=${i.id}>${tr('ui.openen')}</button>
+          <button class="btn btn--sm btn--ghost" type="button" data-dup=${i.id}>${tr('ui.dupliceer')}</button>
+          <button class="btn btn--sm btn--ghost btn--danger" type="button" data-del=${i.id}>${tr('ui.verwijderen')}</button>
         </div>
       </td>
     </tr>`;
-  }).join('') || `<tr><td colspan="6" class="muted">${tr('ui.geenResultaat')}</td></tr>`;
+  }) : html`<tr><td colspan="6" class="muted">${tr('ui.geenResultaat')}</td></tr>`, $('#lijst-body'));
 }
 
 // ---------- Instellingen ----------
