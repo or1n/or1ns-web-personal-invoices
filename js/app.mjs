@@ -14,7 +14,9 @@ import { renderSheet } from './render.mjs';
 import { html, fresh } from '/shared/js/view.mjs';
 import { t, setLang } from './i18n.mjs';
 
+/** @param {string} sel @param {ParentNode} [root] @returns {any} */
 const $ = (sel, root = document) => root.querySelector(sel);
+/** @param {string} sel @param {ParentNode} [root] @returns {any[]} */
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const MAX_LOGO_BYTES = 400 * 1024;
@@ -527,7 +529,7 @@ function bindEvents() {
 
   // Knoppen (event delegation)
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
+    const b = /** @type {any} */ (e.target).closest('button');
     if (!b) return;
 
     if (b.dataset.lang) return setLanguage(b.dataset.lang);
@@ -578,24 +580,24 @@ function bindEvents() {
 
   // Statuswijziging in de lijst
   $('#lijst-body').addEventListener('change', (e) => {
-    const id = e.target.dataset.statusId;
+    const id = /** @type {any} */ (e.target).dataset.statusId;
     if (!id) return;
-    state.invoices.find((i) => i.id === id).status = e.target.value;
+    state.invoices.find((i) => i.id === id).status = /** @type {any} */ (e.target).value;
     scheduleSave();
   });
 
   $('#zoek').addEventListener('input', renderList);
 
   $('#import-file').addEventListener('change', (e) => {
-    const f = e.target.files?.[0];
+    const f = /** @type {any} */ (e.target).files?.[0];
     if (f) importJson(f);
-    e.target.value = '';
+    /** @type {any} */ (e.target).value = '';
   });
 
   $('#logo-file').addEventListener('change', (e) => {
-    const f = e.target.files?.[0];
+    const f = /** @type {any} */ (e.target).files?.[0];
     if (f) readLogo(f);
-    e.target.value = '';
+    /** @type {any} */ (e.target).value = '';
   });
 
   // Instellingen
