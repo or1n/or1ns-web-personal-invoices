@@ -1,8 +1,40 @@
 # Invoices and Quotes (or1ns-web-personal-invoices)
 
+**Invoices and quotes with a live A4 preview and PDF export**
+
 <!-- shared:begin -->
 > **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
 <!-- shared:end -->
+
+<!-- showcase:begin -->
+
+[![Open repo](https://img.shields.io/badge/Open%20repo-or1ns--web--personal--invoices-2ea043?style=for-the-badge&logo=github)](https://github.com/or1n/or1ns-web-personal-invoices)
+
+**MSClassic:** Hub (Wiki) (public after history clean-up) · [Sin Builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) · [Scroll Lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) · [Market](https://github.com/or1n/or1ns-web-msclassic-market) · NX Portfolio (public after history clean-up) · [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) · [Tray](https://github.com/or1n/or1ns-web-msclassic-tray)  
+**Personal:** [Planner](https://github.com/or1n/or1ns-web-personal-planner) · Resume Builder (public after history clean-up) · [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) · [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter) · [App Inventory](https://github.com/or1n/or1ns-web-personal-app-inventory) · [Tray](https://github.com/or1n/or1ns-web-personal-tray)  
+**Monoframe:** [Monoframe site](https://github.com/or1n/or1ns-web-monoframe)  
+**Shared base:** Shared UI/UX library (public after history clean-up)
+
+**Theme.** A flat, non-pixel theme with its own loading screen (percent, time left). The pixel-art style is only for the MapleStory Classic web apps, MWatch and the Chrome extension.
+
+### How Invoices works
+
+![How Invoices works](docs/diagrams/how-it-works.svg)
+
+### Screenshots
+
+| Screenshot (planned) | File | What it shows |
+| --- | --- | --- |
+| 01-hero | `docs/screenshots/01-hero.png` | Form and live A4 preview (dummy data) |
+| 99-light | `docs/screenshots/99-light.png` | Light theme |
+
+Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
+<!-- screenshot slot: uncomment when the files exist
+![01-hero.png](docs/screenshots/01-hero.png)
+![99-light.png](docs/screenshots/99-light.png)
+-->
+
+<!-- showcase:end -->
 
 Fill in an invoice, see the live A4 preview, and export it to PDF. Dutch and English, light and dark, KOR-proof.
 Runs locally, keeps its data on this PC and uses the shared UI in `../../shared`.
@@ -18,7 +50,7 @@ Runs locally, keeps its data on this PC and uses the shared UI in `../../shared`
 - **Always one A4:** a long invoice is scaled down as a whole until it fits one page; the preview says by how much.
 - **Invoices** list (search, open, duplicate, delete), **Settings** (your details, logo, defaults), **Backup (JSON)** and **Import**, also for the old stand-alone version. Ctrl+S saves straight away.
 
-## What is different in this repo
+## How it works and how it is coded
 - **Money rules are pure and tested.** `js/calc.mjs` (amounts, VAT, discount order, invoice number, checks, schema) has no DOM; `tests/calc.test.mjs` covers it.
 - **Print is the product.** `js/render.mjs` draws the A4 document once for both the preview and the print; `css/app.css` holds only the builder layout and print rules.
 - **Safe writes.** The server writes `invoices.json` atomically, one write at a time, and the page sends the `saved` stamp it read; another tab saving first gives a 409 and a reload, never an overwrite. A daily copy goes to `backups/invoices-<day>.json` before the first change. The page also saves with `keepalive` on close when the body is small.
