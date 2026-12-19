@@ -7,11 +7,12 @@
 // Served by the Personal suite only: http://localhost:8780/invoices/
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
-import { mkdir, copyFile, stat } from "node:fs/promises";
+import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
+import { demoInvoices } from "./js/demo.mjs";
 import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
@@ -19,8 +20,19 @@ const SHARED = resolve(ROOT, "..", "..", "shared");
 const LEGACY_DATA = join(ROOT, "data");
 const DATA = userDataDir({ suite: "PersonalSuite", app: "invoices", legacy: LEGACY_DATA });   // your data lives in your AppData (PersonalSuite); the old folder is only copied from, once
 const STORE = { suite: "PersonalSuite", app: "invoices", dir: DATA }; startMirror(STORE);
-const FILE = join(DATA, "invoices.json");
-const BACKUPS = join(DATA, "backups");
+// Profiles: "main" is data/invoices.json (as before); every other profile is its own folder data/profiles/<name>/invoices.json.
+const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
+const fileOf = (profile) => (profile === "main" ? join(DATA, "invoices.json") : join(DATA, "profiles", profile, "invoices.json"));
+const backupsOf = (profile) => (profile === "main" ? join(DATA, "backups") : join(DATA, "profiles", profile, "backups"));
+function profileOf(url) {
+  const p = url.searchParams.get("profile") || "main";
+  if (!PROFILE_RE.test(p)) throw httpError(400, "Bad profile name (a to z, 0 to 9 and dashes)");
+  return p;
+}
+async function listProfiles() {
+  const dirs = await readdir(join(DATA, "profiles"), { withFileTypes: true }).catch(() => []);
+  return ["main", ...dirs.filter((d) => d.isDirectory() && PROFILE_RE.test(d.name)).map((d) => d.name).sort()];
+}
 const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8780;   // the Personal suite's port (one port per suite)
 const HEADER = "x-invoices-app";
 const MAX_LOGO = 600_000; // a 400 KB picture as a data URL
@@ -28,8 +40,8 @@ const MAX_LOGO = 600_000; // a 400 KB picture as a data URL
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
-async function readData() {
-  const f = await readJsonFile(FILE, null);
+async function readData(profile = "main") {
+  const f = await readJsonFile(fileOf(profile), null);
   return { invoices: Array.isArray(f?.invoices) ? f.invoices : [], settings: isObj(f?.settings) ? f.settings : {}, saved: f?.saved || null };
 }
 
@@ -48,8 +60,9 @@ function cleanSettings(s) {
 // the write is refused with 409 and the page reloads, so nothing is overwritten.
 let queue = Promise.resolve();
 const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; };
-const writeData = (body) => serial(async () => {
-  const before = await readData();
+const writeData = (body, profile = "main") => serial(async () => {
+  const FILE = fileOf(profile), BACKUPS = backupsOf(profile);
+  const before = await readData(profile);
   if (body.base !== undefined && before.saved && body.base !== before.saved) throw httpError(409, "Changed in another tab; reloading.");
   const invoices = Array.isArray(body.invoices) ? body.invoices.slice(0, 5000).map(cleanInvoice).filter(Boolean) : before.invoices;
   const settings = isObj(body.settings) ? cleanSettings(body.settings) : before.settings;
@@ -61,13 +74,29 @@ const writeData = (body) => serial(async () => {
   return { ok: true, saved, count: invoices.length };
 });
 
+// The example profile "jane-doe" (a made-up studio) is written once, so there is always something to look at and to photograph.
+(async () => {
+  try {
+    if (!(await stat(fileOf("jane-doe")).catch(() => null))) await writeData(demoInvoices(), "jane-doe");
+  } catch (e) { console.error("demo profile:", e?.message); }
+})();
+
 async function api(req, res, url) {
   const p = url.pathname;
-  if (req.method === "GET" && p === "/api/state") return send(res, 200, await readData());
+  if (req.method === "GET" && p === "/api/profiles") return send(res, 200, { profiles: await listProfiles() });
+  if (req.method === "POST" && p === "/api/profiles") {
+    const body = await readJson(req);
+    const name = String(body?.name ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31);
+    if (!PROFILE_RE.test(name)) return send(res, 400, { error: "Give the profile a name with letters or digits" });
+    if ((await listProfiles()).includes(name)) return send(res, 409, { error: "That profile exists" });
+    await writeData({ invoices: [], settings: {} }, name);
+    return send(res, 200, { ok: true, name });
+  }
+  if (req.method === "GET" && p === "/api/state") return send(res, 200, await readData(profileOf(url)));
   if (req.method === "POST" && p === "/api/state") {
     const body = await readJson(req);
     if (!Array.isArray(body.invoices) && !isObj(body.settings)) return send(res, 400, { error: "Nothing to save" });
-    return send(res, 200, await writeData(body));
+    return send(res, 200, await writeData(body, profileOf(url)));
   }
   return send(res, 404, { error: "Not found" });
 }

@@ -48,6 +48,20 @@ function setPath(obj, path, value) {
 
 // ---------- Init ----------
 
+// Profiles: one set of invoices and settings per profile (data/invoices.json is "main"; the rest sit in data/profiles/<name>/).
+const goProfile = (name) => { const u = new URL(location.href); if (name === 'main') u.searchParams.delete('profile'); else u.searchParams.set('profile', name); location.href = u.href; };
+async function drawProfiles() {
+  const pick = /** @type {HTMLSelectElement} */ (document.getElementById('profile-pick'));
+  try { const names = await store.profiles(); fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === store.profile}>${n}</option>`)}`, pick); } catch { /* the picker stays empty */ }
+  pick.addEventListener('change', () => goProfile(pick.value));
+  document.getElementById('profile-new')?.addEventListener('click', async () => {
+    const name = await ask({ title: t('ui.profileNew'), input: { label: 'Naam / Name', value: '', placeholder: 'jane-doe' } });
+    if (!name) return;
+    const [made, why] = await store.createProfile(String(name));
+    if (made) goProfile(made); else toast(why, { tone: 'warn' });
+  });
+}
+
 async function init() {
   initFeedback();
   let data;
@@ -60,6 +74,8 @@ async function init() {
   // language and theme are shared by every personal app (suite bar): the suite's choice wins over this app's old setting
   state.settings.lang = getPref('lang'); state.settings.theme = getPref('theme');
   setLang(state.settings.lang);
+  drawProfiles();
+  { const sub = document.getElementById('brand-sub'); if (sub) sub.textContent = state.settings.seller?.naam || ''; }
   addEventListener('suite:prefs', () => {
     if (state.settings.theme !== getPref('theme')) { state.settings.theme = getPref('theme'); applyTheme(); }
     if (lang() !== getPref('lang')) { state.settings.lang = getPref('lang'); applyLanguage(); renderAll(); renderTypoGrid(); }
