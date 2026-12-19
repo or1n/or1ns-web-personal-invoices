@@ -21,35 +21,41 @@
 
 ![How Invoices works](docs/diagrams/how-it-works.svg)
 
-### Screenshots
+![Invoices with the example profile](docs/screenshots/00-app.png)
 
-**Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files.
+All screenshots use the built-in example profile "jane-doe": a made-up studio, client and bank details.
 
-#### Invoice form
+## Features
 
-The invoice form with customer, lines and tax (dummy data).
+### Client and project
+Customer details, invoice number, date, payment terms and the small business scheme (KOR) switch.
 
-<img src="docs/screenshots/01-builder.png" width="478" alt="Invoice form">
+<img src="docs/screenshots/f1-client.png" width="446" alt="Client form">
 
-#### A4 preview
+### Lines, discount and totals
+Lines with description, date, quantity, rate and VAT, a discount, and an amount already settled.
 
-The live A4 preview that is printed or saved as PDF.
+<img src="docs/screenshots/f2-lines.png" width="446" alt="Invoice lines">
 
-<img src="docs/screenshots/02-preview.png" width="844" alt="A4 preview">
+### Live A4 preview
+The invoice as it prints or saves as PDF, in Dutch or English.
 
-#### Invoice list
+<img src="docs/screenshots/f3-preview.png" width="640" alt="A4 preview">
 
+### Invoice list
 All invoices and quotes with their status.
 
-<img src="docs/screenshots/03-invoices.png" width="900" alt="Invoice list">
+<img src="docs/screenshots/f3-list.png" width="900" alt="Invoice list">
 
-#### Light theme
+### Settings
+Seller details, logo, default rate and payment terms, and fonts per part of the invoice.
 
-The same page in the light theme.
+<img src="docs/screenshots/f4-settings.png" width="900" alt="Settings">
 
-<img src="docs/screenshots/99-light.png" width="478" alt="Light theme">
+### Profiles
+Each profile keeps its own invoices and settings. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`) and "+ Profile" makes a new one. The example profile "jane-doe" is created on first start.
 
-Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
+**Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files.
 
 <!-- showcase:end -->
 
