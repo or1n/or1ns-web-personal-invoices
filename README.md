@@ -23,20 +23,33 @@
 
 ### Screenshots
 
-| Screenshot | File | What it shows |
-| --- | --- | --- |
-| 01-builder | `docs/screenshots/01-builder.png` | Invoice form |
-| 02-preview | `docs/screenshots/02-preview.png` | A4 preview |
-| 03-invoices | `docs/screenshots/03-invoices.png` | Invoice list |
-| 99-light | `docs/screenshots/99-light.png` | Light theme |
+**Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files.
+
+#### Invoice form
+
+The invoice form with customer, lines and tax (dummy data).
+
+<img src="docs/screenshots/01-builder.png" width="478" alt="Invoice form">
+
+#### A4 preview
+
+The live A4 preview that is printed or saved as PDF.
+
+<img src="docs/screenshots/02-preview.png" width="844" alt="A4 preview">
+
+#### Invoice list
+
+All invoices and quotes with their status.
+
+<img src="docs/screenshots/03-invoices.png" width="900" alt="Invoice list">
+
+#### Light theme
+
+The same page in the light theme.
+
+<img src="docs/screenshots/99-light.png" width="478" alt="Light theme">
 
 Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-
-![01-builder.png](docs/screenshots/01-builder.png)
-![02-preview.png](docs/screenshots/02-preview.png)
-![03-invoices.png](docs/screenshots/03-invoices.png)
-![99-light.png](docs/screenshots/99-light.png)
-
 
 <!-- showcase:end -->
 
