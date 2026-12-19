@@ -59,43 +59,9 @@ Each profile keeps its own invoices and settings. "main" is your own data; the p
 
 <!-- showcase:end -->
 
-Fill in an invoice, see the live A4 preview, and export it to PDF. Dutch and English, light and dark, KOR-proof.
-Runs locally, keeps its data on this PC and uses the shared UI in `../../shared`.
+## Run
 
-**Start:** double-click `Start Invoices.cmd` (starts the Personal suite), then open http://localhost:8780/invoices/.
-**Test:** `npm test` (`node --test tests/calc.test.mjs`)
-
-## Features
-
-### Invoice builder
-- Invoice number in the form `YYYY-Qn-MM-DD`, with `-2`, `-3` when taken.
-- Client, project, payment term, status, IBAN and a note.
-- Lines with date, quantity, unit, rate and VAT; move, duplicate and delete them.
-- Discount as an amount or a percentage.
-
-### VAT and KOR
-- KOR on: no VAT column and the legal KOR text.
-- KOR off: VAT per rate (0%, 9%, 21%), grouped in the totals.
-- Discount comes first, then VAT is worked out on the net amount.
-
-### A4 preview and PDF
-- Live A4 preview of the invoice.
-- Long invoices are scaled to fit one page, and the preview says by how much.
-- Export PDF (or Ctrl+P) is named after the invoice number and is blocked while required fields are missing.
-
-### Data
-- Invoices list with search, open, duplicate and delete.
-- Settings for your details, logo and defaults.
-- Backup (JSON) and import, also for the old stand-alone version.
-- Dutch and English, light and dark.
-
-## What it does
-- **Builder:** invoice number `YYYY-Qn-MM-DD` (with `-2`, `-3` when taken), status, date, payment term, client, project, lines (date, quantity, unit, rate, VAT; move, duplicate, delete), discount (amount or %), IBAN and a note.
-- **KOR on:** no VAT column or amounts, plus the legal KOR text (art. 25 Wet OB). **KOR off:** VAT per rate (0%, 9%, 21%), grouped in the totals. The discount comes first, then VAT is worked out on the net amount.
-- **Typography per section** for title, parties, project, table, totals, payment and footer.
-- **Export PDF** (or Ctrl+P): only the A4 document prints; the file name is the invoice number; export is blocked while required fields are missing.
-- **Always one A4:** a long invoice is scaled down as a whole until it fits one page; the preview says by how much.
-- **Invoices** list (search, open, duplicate, delete), **Settings** (your details, logo, defaults), **Backup (JSON)** and **Import**, also for the old stand-alone version. Ctrl+S saves straight away.
+Double-click `Start Invoices.cmd` (starts the Personal suite), then open `/invoices/` on port 8780. Test: `npm test`.
 
 ## How it works and how it is coded
 - **Money rules are pure and tested.** `js/calc.mjs` (amounts, VAT, discount order, invoice number, checks, schema) has no DOM; `tests/calc.test.mjs` covers it.
