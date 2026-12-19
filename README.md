@@ -23,16 +23,20 @@
 
 ### Screenshots
 
-| Screenshot (planned) | File | What it shows |
+| Screenshot | File | What it shows |
 | --- | --- | --- |
-| 01-hero | `docs/screenshots/01-hero.png` | Form and live A4 preview (dummy data) |
+| 01-builder | `docs/screenshots/01-builder.png` | Invoice form |
+| 02-preview | `docs/screenshots/02-preview.png` | A4 preview |
+| 03-invoices | `docs/screenshots/03-invoices.png` | Invoice list |
 | 99-light | `docs/screenshots/99-light.png` | Light theme |
 
 Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-<!-- screenshot slot: uncomment when the files exist
-![01-hero.png](docs/screenshots/01-hero.png)
+
+![01-builder.png](docs/screenshots/01-builder.png)
+![02-preview.png](docs/screenshots/02-preview.png)
+![03-invoices.png](docs/screenshots/03-invoices.png)
 ![99-light.png](docs/screenshots/99-light.png)
--->
+
 
 <!-- showcase:end -->
 
