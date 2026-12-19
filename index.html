@@ -7,16 +7,16 @@
 <meta name="color-scheme" content="light dark">
 <title>Invoices and Quotes</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.15">
-<link rel="stylesheet" href="css/fonts.css?v=0.0.15">
-<link rel="stylesheet" href="css/app.css?v=0.0.15">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.16">
+<link rel="stylesheet" href="css/fonts.css?v=0.0.16">
+<link rel="stylesheet" href="css/app.css?v=0.0.16">
 </head>
 <body>
 <div class="frame">
 <header class="topbar no-print">
   <div class="brand">
     <img class="brand__icon" src="assets/icon.svg" alt="" width="28" height="28">
-    <div><h1 data-i18n="ui.brand">Invoices</h1><p class="brand__sub">Monoframe</p></div>
+    <div><h1 data-i18n="ui.brand">Invoices</h1><p class="brand__sub" id="brand-sub"></p></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Onderdelen" id="tabs">
     <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-icon="✎" data-i18n="ui.tab.builder">Builder</button>
@@ -24,6 +24,8 @@
     <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" data-icon="⚙" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
   </nav>
   <div class="topbar__actions">
+    <label class="profile-pick"><span class="muted small hide-sm" data-i18n="ui.profile">Profiel</span> <select id="profile-pick" class="select" aria-label="Profiel"></select></label>
+    <button id="profile-new" class="btn btn--ghost btn--sm" type="button" data-i18n="ui.profileNew">+ Profiel</button>
     <span id="save-status" class="muted small hide-sm" aria-live="polite"></span>
     <button id="btn-pdf" class="btn btn--primary" type="button" data-i18n="ui.pdf">Exporteer PDF</button>
   </div>
@@ -201,7 +203,7 @@
 
 </main>
 </div>
-<script type="module" src="js/app.mjs?v=0.0.15"></script>
+<script type="module" src="js/app.mjs?v=0.0.16"></script>
 <script type="module" src="/shared/js/suite-bar.mjs?app=invoices&header=x-invoices-app"></script>
 </body>
 </html>

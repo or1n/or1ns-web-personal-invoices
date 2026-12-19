@@ -4,9 +4,24 @@ import { DEFAULT_SETTINGS } from './calc.mjs';
 
 const HEADERS = { 'content-type': 'application/json', 'x-invoices-app': '1' };
 let saved = null;
+/** The profile this page works on: ?profile=<name> in the address, "main" when there is none. */
+export const profile = new URLSearchParams(location.search).get('profile') || 'main';
+const q = '?profile=' + encodeURIComponent(profile);
+
+export async function profiles() {
+  const r = await fetch('/api/profiles');
+  if (!r.ok) throw new Error('Server answered ' + r.status);
+  return (await r.json()).profiles;
+}
+/** Makes an empty profile; returns [name, ''] or [null, reason]. */
+export async function createProfile(name) {
+  const r = await fetch('/api/profiles', { method: 'POST', headers: HEADERS, body: JSON.stringify({ name }) });
+  const d = await r.json().catch(() => ({}));
+  return r.ok ? [d.name, ''] : [null, d.error || 'Could not make the profile'];
+}
 
 export async function load() {
-  const r = await fetch('/api/state');
+  const r = await fetch('/api/state' + q);
   if (!r.ok) throw new Error(`Server answered ${r.status}`);
   const d = await r.json();
   saved = d.saved;
@@ -18,7 +33,7 @@ export async function save(data, { keepalive = false } = {}) {
   try {
     const body = JSON.stringify({ ...data, base: saved });
     // browsers allow keepalive (a save that outlives the tab) only for bodies up to 64 KB
-    const r = await fetch('/api/state', { method: 'POST', headers: HEADERS, keepalive: keepalive && body.length < 60000, body });
+    const r = await fetch('/api/state' + q, { method: 'POST', headers: HEADERS, keepalive: keepalive && body.length < 60000, body });
     if (r.status === 409) return 'conflict';
     if (!r.ok) return 'error';
     saved = (await r.json()).saved;
