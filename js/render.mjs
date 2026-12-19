@@ -1,6 +1,6 @@
 // Bouwt het A4-document. Dezelfde markup wordt in de preview getoond en geprint naar PDF.
 
-import { html } from '/shared/js/view.mjs';
+import { html, sty } from '/shared/js/view.mjs';
 import { computeTotals, fmtEUR, fmtNum, fmtDate, addDays, FONTS, DEFAULT_TYPO } from './calc.mjs';
 import { t } from './i18n.mjs';
 
@@ -66,7 +66,7 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
   <article class="doc" lang=${lang}>
     <header class="doc-head">
       <div class="doc-titel">
-        <h1 style=${typo(inv, 'titel')}>${tr('doc.titel')}</h1>
+        <h1 ${sty(typo(inv, 'titel'))}>${tr('doc.titel')}</h1>
         <dl class="meta">
           <dt>${tr('doc.nummer')}</dt><dd>${inv.nummer}</dd>
           <dt>${tr('doc.datum')}</dt><dd>${D(inv.datum)}</dd>
@@ -76,7 +76,7 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
       ${logoView}
     </header>
 
-    <section class="partijen" style=${typo(inv, 'partijen')}>
+    <section class="partijen" ${sty(typo(inv, 'partijen'))}>
       <div class="partij">
         <h2>${tr('doc.van')}</h2>
         <p class="naam">${v.naam}</p>
@@ -92,9 +92,9 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
       </div>
     </section>
 
-    ${inv.project ? html`<p class="project" style=${typo(inv, 'project')}><span class="label">${tr('doc.specificatie')}:</span> ${inv.project}</p>` : ''}
+    ${inv.project ? html`<p class="project" ${sty(typo(inv, 'project'))}><span class="label">${tr('doc.specificatie')}:</span> ${inv.project}</p>` : ''}
 
-    <table class="regels" style=${typo(inv, 'tabel')}>
+    <table class="regels" ${sty(typo(inv, 'tabel'))}>
       <thead>
         <tr>
           <th>${tr('doc.omschrijving')}</th>
@@ -108,7 +108,7 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
       <tbody>${regelRijen}</tbody>
     </table>
 
-    <section class="totalen" style=${typo(inv, 'totalen')}>
+    <section class="totalen" ${sty(typo(inv, 'totalen'))}>
       <div class="tot-rij"><span>${tr('doc.subtotaal')}</span><span>${E(t_.subtotaal)}</span></div>
       ${kortingRij}
       ${inv.kor ? '' : html`<div class="tot-rij"><span>${tr('doc.netto')}</span><span>${E(t_.netto)}</span></div>${btwRijen}`}
@@ -120,7 +120,7 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
 
     ${inv.kor ? html`<div class="kor">${vet(tr('doc.kor'))}</div>` : ''}
 
-    <section class="betaling" style=${typo(inv, 'betaling')}>
+    <section class="betaling" ${sty(typo(inv, 'betaling'))}>
       <h2>${tr('doc.betaling')}</h2>
       <table class="betaal-tabel">
         <tbody>${betaalRijen}</tbody>
@@ -128,7 +128,7 @@ export function renderSheet(inv, { lang = 'nl', logo = null } = {}) {
       ${inv.opmerking ? html`<p class="opm">${inv.opmerking}</p>` : ''}
     </section>
 
-    <footer class="doc-foot" style=${typo(inv, 'voet')}>
+    <footer class="doc-foot" ${sty(typo(inv, 'voet'))}>
       <span>${v.naam} · ${v.adres} · ${v.postcode_plaats}</span>
       <span>${v.kvk ? `${tr('doc.kvk')} ${v.kvk} · ` : ''}${v.email}</span>
     </footer>

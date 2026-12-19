@@ -11,7 +11,7 @@ import { toast, initFeedback } from '/shared/js/feedback.mjs';
 import { initTabs, selectTab } from '/shared/js/ui.mjs';
 import { getPref, setPref } from '/shared/js/suite-prefs.mjs';
 import { renderSheet } from './render.mjs';
-import { html, fresh } from '/shared/js/view.mjs';
+import { html, fresh, sty } from '/shared/js/view.mjs';
 import { t, setLang } from './i18n.mjs';
 
 /** @param {string} sel @param {ParentNode} [root] @returns {any} */
@@ -67,7 +67,7 @@ async function init() {
   let data;
   try { data = await store.load(); }
   catch {
-    fresh(html`<p class="ib-card" style="padding:16px">De server is niet bereikbaar. Start <strong>Start Invoices.cmd</strong> en laad de pagina opnieuw. / The server cannot be reached: start <strong>Start Invoices.cmd</strong> and reload.</p>`, $('main'));
+    fresh(html`<p class="ib-card" ${sty("padding:16px")}>De server is niet bereikbaar. Start <strong>Start Invoices.cmd</strong> en laad de pagina opnieuw. / The server cannot be reached: start <strong>Start Invoices.cmd</strong> and reload.</p>`, $('main'));
     return;
   }
   state.settings = data.settings;
