@@ -7,16 +7,16 @@
 <meta name="color-scheme" content="light dark">
 <title>Invoices and Quotes</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.21">
-<link rel="stylesheet" href="css/fonts.css?v=0.0.21">
-<link rel="stylesheet" href="css/app.css?v=0.0.21">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.22">
+<link rel="stylesheet" href="css/fonts.css?v=0.0.22">
+<link rel="stylesheet" href="css/app.css?v=0.0.22">
 </head>
 <body>
 <div class="frame">
 <header class="topbar no-print">
   <div class="brand">
     <img class="brand__icon" src="assets/icon.svg" alt="" width="28" height="28">
-    <div><h1 data-i18n="ui.brand">Invoices</h1><p class="brand__sub" id="brand-sub"></p></div>
+    <div><p class="brand__title" data-i18n="ui.brand">Invoices</p><p class="brand__sub" id="brand-sub"></p></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Onderdelen" id="tabs">
     <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-icon="✎" data-i18n="ui.tab.builder">Builder</button>
@@ -137,7 +137,7 @@
           <span class="small fit-note" id="fit-note" hidden></span>
           <span class="muted small hide-sm" data-i18n="ui.printHint">In het printvenster…</span>
         </div>
-        <div id="sheet-wrap" class="sheet-wrap">
+        <div id="sheet-wrap" class="sheet-wrap" tabindex="0" role="region" aria-label="Invoice preview">
           <div id="sheet" class="sheet"></div>
         </div>
       </div>
@@ -203,7 +203,7 @@
 
 </main>
 </div>
-<script type="module" src="js/app.mjs?v=0.0.21"></script>
+<script type="module" src="js/app.mjs?v=0.0.22"></script>
 <script type="module" src="/shared/js/suite-bar.mjs?app=invoices&header=x-invoices-app"></script>
 </body>
 </html>

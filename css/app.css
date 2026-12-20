@@ -83,7 +83,7 @@ table.list td.r, table.list th.r { text-align: right; }
    ========================================================================== */
 .doc { padding: 16mm 16mm 14mm; min-height: 297mm; display: flex; flex-direction: column; font-size: 10pt; line-height: 1.45; color: #231f20; font-family: 'Inter', Arial, sans-serif; }
 .doc h1 { font-size: 24pt; font-weight: 300; letter-spacing: -0.02em; margin: 0 0 6mm; line-height: 1.2; }
-.doc h2 { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .1em; color: #8a8485; font-weight: 600; margin: 0 0 1.5mm; line-height: 1.2; }
+.doc h2 { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .1em; color: #6b6566; font-weight: 600; margin: 0 0 1.5mm; line-height: 1.2; }
 .doc p { margin: 0; }
 .doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; }
 .doc-titel { min-width: 0; }
@@ -91,13 +91,13 @@ table.list td.r, table.list th.r { text-align: right; }
 .meta dd { margin: 0; color: #231f20; font-weight: 500; }
 .meta dt { margin: 0; }
 .doc-logo { display: block; width: 46mm; height: auto; max-height: 26mm; object-fit: contain; }
-.doc-logo--placeholder { width: 46mm; height: 24mm; border: 1px dashed #bdb8b9; border-radius: 2mm; display: grid; place-items: center; color: #8a8485; font-size: 8pt; letter-spacing: .12em; }
+.doc-logo--placeholder { width: 46mm; height: 24mm; border: 1px dashed #bdb8b9; border-radius: 2mm; display: grid; place-items: center; color: #6b6566; font-size: 8pt; letter-spacing: .12em; }
 
 .doc .partijen { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 10mm; padding-top: 6mm; border-top: 1px solid #e4e2e2; }
 .doc .partij .naam { font-weight: 600; margin-bottom: .5mm; }
 .doc .partij .kleiner { color: #6b6668; font-size: .9em; margin-top: 1mm; }
 .doc .project { margin: 7mm 0 0; font-size: 11pt; font-weight: 600; }
-.doc .project .label { color: #8a8485; font-weight: 400; }
+.doc .project .label { color: #6b6566; font-weight: 400; }
 
 .doc .regels { width: 100%; border-collapse: collapse; margin-top: 5mm; font-size: 9.5pt; }
 .doc .regels thead th { background: transparent; text-align: left; font-weight: 600; font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; color: #6b6668; padding: 2.2mm 2.5mm; border-bottom: 1px solid #a8a3a4; }
@@ -169,3 +169,4 @@ table.list td.r, table.list th.r { text-align: right; }
   .doc .regels thead { display: table-header-group; }
   .doc-foot { position: relative; }
 }
+.brand__title { margin: 0; font-size: var(--text-lg); font-weight: 600; letter-spacing: 0.02em; line-height: 1.2; }
