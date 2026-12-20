@@ -57,6 +57,8 @@ Each profile keeps its own invoices and settings. "main" is your own data; the p
 
 **Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files.
 
+**Coding methods.** Plain ES modules with lit-html under Trusted Types, a print layout that fits one A4 page, one versioned JSON file per profile.
+
 <!-- showcase:end -->
 
 ## Run
