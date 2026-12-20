@@ -45,7 +45,7 @@ export function setPath(obj, path, value) {
 // ---------- Init ----------
 
 // Profiles: one set of invoices and settings per profile (data/invoices.json is "main"; the rest sit in data/profiles/<name>/).
-const goProfile = (name) => { const u = new URL(location.href); if (name === 'main') u.searchParams.delete('profile'); else u.searchParams.set('profile', name); location.href = u.href; };
+const goProfile = (name) => { const u = new URL(location.href); u.searchParams.set('profile', name); location.href = u.href; };
 async function drawProfiles() {
   const pick = /** @type {HTMLSelectElement} */ (document.getElementById('profile-pick'));
   try { const names = await store.profiles(); fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === store.profile}>${n}</option>`)}`, pick); } catch { /* the picker stays empty */ }

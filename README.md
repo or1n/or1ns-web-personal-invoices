@@ -84,3 +84,7 @@ Double-click `Start Invoices.cmd` (starts the Personal suite), then open `/invoi
 
 ## Security
 Shared guard first; writes need the `x-invoices-app` header and a local Origin. Data is in the user data folder, not in the repo.
+
+## Your data and the example profile
+A fresh clone needs no real data: the app opens the shipped example profile **jane-doe** (a made-up studio with invented invoices). Your own data is saved outside this repository, in the Personal user data folder on your computer, and is never committed (`data/` is git-ignored; `tests/profile-guard.test.mjs` fails if a tracked file looks like saved profile data).
+

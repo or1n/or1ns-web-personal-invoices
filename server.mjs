@@ -7,6 +7,7 @@
 // Served by the Personal suite only: http://localhost:8780/invoices/
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
+import { existsSync } from "node:fs";
 import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -24,8 +25,10 @@ const STORE = { suite: "PersonalSuite", app: "invoices", dir: DATA }; startMirro
 const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 const fileOf = (profile) => (profile === "main" ? join(DATA, "invoices.json") : join(DATA, "profiles", profile, "invoices.json"));
 const backupsOf = (profile) => (profile === "main" ? join(DATA, "backups") : join(DATA, "profiles", profile, "backups"));
+/** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
+const defaultProfile = () => (existsSync(fileOf("main")) ? "main" : "jane-doe");
 function profileOf(url) {
-  const p = url.searchParams.get("profile") || "main";
+  const p = url.searchParams.get("profile") || defaultProfile();
   if (!PROFILE_RE.test(p)) throw httpError(400, "Bad profile name (a to z, 0 to 9 and dashes)");
   return p;
 }
@@ -83,7 +86,7 @@ const writeData = (body, profile = "main") => serial(async () => {
 
 async function api(req, res, url) {
   const p = url.pathname;
-  if (req.method === "GET" && p === "/api/profiles") return send(res, 200, { profiles: await listProfiles() });
+  if (req.method === "GET" && p === "/api/profiles") return send(res, 200, { profiles: await listProfiles(), default: defaultProfile() });
   if (req.method === "POST" && p === "/api/profiles") {
     const body = await readJson(req);
     const name = String(body?.name ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31);
