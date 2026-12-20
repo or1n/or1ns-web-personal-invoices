@@ -12,6 +12,8 @@ import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
+import { profileRoutes } from "../../shared/node/profile-routes.mjs";
+import { s as sc } from "../../shared/node/schema.mjs";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { demoInvoices } from "./js/demo.mjs";
 import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
@@ -84,25 +86,11 @@ const writeData = (body, profile = "main") => serial(async () => {
   } catch (e) { console.error("demo profile:", e?.message); }
 })();
 
-async function api(req, res, url) {
-  const p = url.pathname;
-  if (req.method === "GET" && p === "/api/profiles") return send(res, 200, { profiles: await listProfiles(), default: defaultProfile() });
-  if (req.method === "POST" && p === "/api/profiles") {
-    const body = await readJson(req);
-    const name = String(body?.name ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31);
-    if (!PROFILE_RE.test(name)) return send(res, 400, { error: "Give the profile a name with letters or digits" });
-    if ((await listProfiles()).includes(name)) return send(res, 409, { error: "That profile exists" });
-    await writeData({ invoices: [], settings: {} }, name);
-    return send(res, 200, { ok: true, name });
-  }
-  if (req.method === "GET" && p === "/api/state") return send(res, 200, await readData(profileOf(url)));
-  if (req.method === "POST" && p === "/api/state") {
-    const body = await readJson(req);
-    if (!Array.isArray(body.invoices) && !isObj(body.settings)) return send(res, 400, { error: "Nothing to save" });
-    return send(res, 200, await writeData(body, profileOf(url)));
-  }
-  return send(res, 404, { error: "Not found" });
-}
+// C12: the profile and state routes are a route table (shared/node/profile-routes.mjs)
+export const { table: apiRoutes, api } = profileRoutes({
+  send, listProfiles, defaultProfile, profileOf, readData, writeData, emptyProfile: () => ({ invoices: [], settings: {} }),
+  stateShape: sc.object({ invoices: sc.optional(sc.any()), settings: sc.optional(sc.any()), base: sc.optional(sc.any()) }), nothingToSave: (b) => !Array.isArray(b.invoices) && !isObj(b.settings),
+});
 
 export const handler = async (req, res) => {
   if (shield(req, res)) return;   // privacy headers, robots.txt, no scrapers, human-pace limit for anyone but this PC
