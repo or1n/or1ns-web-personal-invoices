@@ -88,3 +88,5 @@ Shared guard first; writes need the `x-invoices-app` header and a local Origin. 
 ## Your data and the example profile
 A fresh clone needs no real data: the app opens the shipped example profile **jane-doe** (a made-up studio with invented invoices). Your own data is saved outside this repository, in the Personal user data folder on your computer, and is never committed (`data/` is git-ignored; `tests/profile-guard.test.mjs` fails if a tracked file looks like saved profile data).
 
+
+Layout: page width and breakpoints come from the shared library; the app sets no width of its own.
