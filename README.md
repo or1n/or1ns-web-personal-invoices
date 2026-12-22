@@ -25,6 +25,14 @@
 
 All screenshots use the built-in example profile "jane-doe": a made-up studio, client and bank details.
 
+## Screenshots
+
+Dark theme, menu on the left, 1440 x 900. Demo profile jane-doe only; example email addresses are covered with black boxes.
+
+Invoices and Quotes: builder and preview of the demo profile jane-doe (invented studio and client; the example email addresses are boxed).
+
+<img src="docs/screenshots/invoices.png" width="900" alt="Invoices and Quotes">
+
 ## Features
 
 ### Client and project
