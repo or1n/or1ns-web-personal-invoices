@@ -88,7 +88,7 @@ function lineView(r, i, inv, bedrag) {
     <label><span>${tr('ui.toelichting')}</span>
       <input class="input" data-lf="toelichting" .value=${String(r.toelichting ?? '')} maxlength="240">
     </label>
-    <div class=${`l-grid ${inv.kor ? '' : 'five'}`}>
+    <div class=${`ui-cols ui-cols--tight ui-cols--pairs ${inv.kor ? "ui-cols--4" : "ui-cols--5"}`}>
       <label><span>${tr('ui.dienstdatum')}</span> <input class="input" type="date" data-lf="datum" .value=${String(r.datum ?? '')}></label>
       <label><span>${tr('doc.aantal')}</span> <input class="input" type="number" min="0" step="0.25" inputmode="decimal" data-lf="aantal" .value=${String(r.aantal ?? '')}></label>
       <label><span>${tr('ui.eenheid')}</span> <select class="select" data-lf="eenheid">${eenheden}</select></label>

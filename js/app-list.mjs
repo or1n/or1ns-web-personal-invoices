@@ -24,7 +24,7 @@ export function renderList() {
       <td class="nowrap">${fmtDate(i.datum, lang())}</td>
       <td class="r nowrap">${fmtEUR(t_.teBetalen, lang())}</td>
       <td>
-        <select data-status-id=${i.id} aria-label=${i.nummer ?? ''} class="select status-select">
+        <select data-status-id=${i.id} aria-label=${i.nummer ?? ''} class="select select--auto">
           ${['concept', 'verstuurd', 'betaald'].map((s) => html`<option value=${s} ?selected=${i.status === s}>${tr(`ui.status.${s}`)}</option>`)}
         </select>
       </td>

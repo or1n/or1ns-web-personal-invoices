@@ -66,7 +66,7 @@ export async function init() {
   try { data = await store.load(); load.done(); }
   catch (err) {
     load.fail('the server is not reachable'); showPageError(err, { message: 'Kan de gegevens niet laden / Could not load the invoices' });
-    fresh(html`<p class="ib-card" ${sty("padding:16px")}>De server is niet bereikbaar. Start <strong>Start Invoices.cmd</strong> en laad de pagina opnieuw. / The server cannot be reached: start <strong>Start Invoices.cmd</strong> and reload.</p>`, $('main'));
+    fresh(html`<p class="ui-card" ${sty("padding:16px")}>${tr("ui.serverDown1")} <strong>Start Invoices.cmd</strong> ${tr("ui.serverDown2")}</p>`, $('main'));
     return;
   }
   state.settings = data.settings;

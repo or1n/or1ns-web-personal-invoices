@@ -7,9 +7,10 @@
 <meta name="color-scheme" content="light dark">
 <title>Invoices and Quotes</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.28">
-<link rel="stylesheet" href="css/fonts.css?v=0.0.28">
-<link rel="stylesheet" href="css/app.css?v=0.0.28">
+<script src="/shared/js/boot-prefs.js" data-lang="en" data-theme="system"></script>
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.29">
+<link rel="stylesheet" href="css/fonts.css?v=0.0.29">
+<link rel="stylesheet" href="css/app.css?v=0.0.29">
 </head>
 <body>
 <div class="frame">
@@ -18,7 +19,7 @@
     <img class="brand__icon" src="assets/icon.svg" alt="" width="28" height="28">
     <div><p class="brand__title" data-i18n="ui.brand">Invoices</p><p class="brand__sub" id="brand-sub"></p></div>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Onderdelen" id="tabs">
+  <nav class="tabs tabs--stretch" role="tablist" aria-label="Onderdelen" id="tabs">
     <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-icon="✎" data-i18n="ui.tab.builder">Builder</button>
     <button class="tab" role="tab" id="tab-btn-lijst" aria-controls="panel-lijst" aria-selected="false" data-view="lijst" data-icon="☰" tabindex="-1" data-i18n="ui.tab.lijst">Facturen</button>
     <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" data-icon="⚙" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
@@ -34,22 +35,22 @@
 <main class="ib">
 
   <!-- ============ BUILDER ============ -->
-  <section id="panel-builder" role="tabpanel" aria-labelledby="tab-btn-builder" class="panel-view">
-    <div class="toolbar no-print">
+  <section id="panel-builder" role="tabpanel" aria-labelledby="tab-btn-builder">
+    <div class="cluster cluster--spaced no-print">
       <button class="btn btn--sm" type="button" data-action="new" data-i18n="ui.nieuw">Nieuwe factuur</button>
       <button class="btn btn--sm" type="button" data-action="dummy" data-i18n="ui.voorbeeld">Voorbeeld invullen</button>
       <button class="btn btn--sm" type="button" data-action="duplicate" data-i18n="ui.dupliceer">Dupliceren</button>
       <span class="spacer"></span>
       <button class="btn btn--ghost btn--sm" type="button" data-action="export-json" data-i18n="ui.backup">Backup (JSON)</button>
-      <label class="btn btn--ghost btn--sm file-btn"><span data-i18n="ui.importeer">Importeren</span><input type="file" accept="application/json" id="import-file" hidden></label>
+      <label class="btn btn--ghost btn--sm ui-file-btn"><span data-i18n="ui.importeer">Importeren</span><input type="file" accept="application/json" id="import-file" hidden></label>
     </div>
 
     <div class="builder">
-      <form id="invoice-form" class="ib-card form no-print" autocomplete="off" novalidate>
+      <form id="invoice-form" class="ui-card form ui-form no-print" autocomplete="off" novalidate>
 
         <fieldset>
           <legend data-i18n="ui.factuur">Factuur</legend>
-          <div class="grid-2">
+          <div class="ui-cols">
             <label><span data-i18n="ui.factuurnummer">Factuurnummer</span>
               <div class="inline">
                 <input class="input" id="f-nummer" data-path="nummer" readonly>
@@ -75,7 +76,7 @@
 
         <fieldset>
           <legend data-i18n="ui.klant">Klant</legend>
-          <div class="grid-2">
+          <div class="ui-cols">
             <label class="span-2"><span data-i18n="ui.naam">Naam</span> <input class="input" data-path="naar.naam" required placeholder="CLIENT COMPANY"></label>
             <label><span data-i18n="ui.tav">T.a.v.</span> <input class="input" data-path="naar.tav" placeholder="Jane Doe"></label>
             <label><span data-i18n="ui.kvk">KvK</span> <input class="input" data-path="naar.kvk" inputmode="numeric"></label>
@@ -98,7 +99,7 @@
 
         <fieldset>
           <legend data-i18n="ui.korting">Korting</legend>
-          <div class="grid-3">
+          <div class="ui-cols ui-cols--3">
             <label><span data-i18n="ui.kortingType">Type</span>
               <select class="select" data-path="korting.type">
                 <option value="bedrag" data-i18n="ui.kortingBedrag">Vast bedrag (€)</option>
@@ -108,7 +109,7 @@
             <label><span data-i18n="ui.kortingWaarde">Waarde</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-path="korting.waarde"></label>
             <label><span data-i18n="ui.kortingOmschr">Omschrijving</span> <input class="input" data-path="korting.omschrijving" data-i18n-ph="ui.kortingPlaceholder"></label>
           </div>
-          <div class="grid-2">
+          <div class="ui-cols">
             <label><span data-i18n="ui.verrekend">Reeds verrekend (€)</span> <input class="input" type="number" min="0" step="0.01" inputmode="decimal" data-path="verrekend.bedrag"></label>
             <label><span data-i18n="ui.kortingOmschr">Omschrijving</span> <input class="input" data-path="verrekend.omschrijving" data-i18n-ph="ui.verrekendPlaceholder"></label>
           </div>
@@ -116,7 +117,7 @@
 
         <fieldset>
           <legend data-i18n="ui.betalingOpmerking">Betaling en opmerking</legend>
-          <div class="grid-2">
+          <div class="ui-cols">
             <label><span data-i18n="ui.iban">IBAN</span> <input class="input" data-path="van.iban"></label>
             <label><span data-i18n="ui.tnvLabel">T.n.v.</span> <input class="input" data-path="van.tnv"></label>
           </div>
@@ -145,13 +146,13 @@
   </section>
 
   <!-- ============ FACTUREN ============ -->
-  <section id="panel-lijst" role="tabpanel" aria-labelledby="tab-btn-lijst" class="panel-view" hidden>
-    <div class="ib-card">
+  <section id="panel-lijst" role="tabpanel" aria-labelledby="tab-btn-lijst" hidden>
+    <div class="ui-card">
       <div class="list-head">
         <h2 data-i18n="ui.alleFacturen">Alle facturen</h2>
         <label class="search-box"><input class="input" type="search" id="zoek" data-i18n-ph="ui.zoek" placeholder="Zoek op nummer of klant" aria-label="Zoek facturen"></label>
       </div>
-      <div class="table-scroll">
+      <div class="table-wrap">
         <table class="list">
           <thead>
             <tr><th data-i18n="doc.nummer">Nummer</th><th data-i18n="ui.klant">Klant</th><th data-i18n="ui.factuurdatum">Datum</th><th class="r" data-i18n="ui.bedrag">Totaal</th><th data-i18n="ui.status">Status</th><th class="r"></th></tr>
@@ -164,11 +165,11 @@
   </section>
 
   <!-- ============ INSTELLINGEN ============ -->
-  <section id="panel-instellingen" role="tabpanel" aria-labelledby="tab-btn-instellingen" class="panel-view" hidden>
-    <form id="settings-form" class="ib-card form" autocomplete="off">
+  <section id="panel-instellingen" role="tabpanel" aria-labelledby="tab-btn-instellingen" hidden>
+    <form id="settings-form" class="ui-card form ui-form" autocomplete="off">
       <fieldset>
         <legend data-i18n="ui.jouwGegevens">Jouw gegevens (Van)</legend>
-        <div class="grid-2">
+        <div class="ui-cols">
           <label><span data-i18n="ui.naam">Naam</span> <input class="input" data-set="seller.naam"></label>
           <label><span data-i18n="ui.kvk">KvK</span> <input class="input" data-set="seller.kvk" inputmode="numeric"></label>
           <label class="span-2"><span data-i18n="ui.adres">Adres</span> <input class="input" data-set="seller.adres"></label>
@@ -183,7 +184,7 @@
         <div class="logo-row">
           <div id="logo-preview" class="logo-preview"></div>
           <div class="logo-acties">
-            <label class="btn btn--sm file-btn"><span data-i18n="ui.logoKies">Logo kiezen</span><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" id="logo-file" hidden></label>
+            <label class="btn btn--sm ui-file-btn"><span data-i18n="ui.logoKies">Logo kiezen</span><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" id="logo-file" hidden></label>
             <button type="button" class="btn btn--ghost btn--sm" id="logo-wis" data-i18n="ui.logoWis">Logo verwijderen</button>
           </div>
         </div>
@@ -191,7 +192,7 @@
       </fieldset>
       <fieldset>
         <legend data-i18n="ui.standaarden">Standaarden voor nieuwe facturen</legend>
-        <div class="grid-2">
+        <div class="ui-cols">
           <label><span data-i18n="ui.betaaltermijnDagen">Betaaltermijn (dagen)</span> <input class="input" type="number" min="0" data-set="betaaltermijn"></label>
           <label><span data-i18n="ui.standaardTarief">Standaardtarief (€/uur)</span> <input class="input" type="number" min="0" step="0.01" data-set="standaardTarief"></label>
         </div>
@@ -203,7 +204,7 @@
 
 </main>
 </div>
-<script type="module" src="js/app.mjs?v=0.0.28"></script>
+<script type="module" src="js/app.mjs?v=0.0.29"></script>
 <script type="module" src="/shared/js/suite-bar.mjs?app=invoices&header=x-invoices-app"></script>
 </body>
 </html>

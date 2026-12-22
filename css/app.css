@@ -12,33 +12,22 @@
 .nowrap { white-space: nowrap; }
 .brand__icon { display: block; }
 
-.ib-card { background: var(--surface); border: var(--border-w) solid var(--line); border-radius: var(--radius); }
 
 /* ---------- builder ---------- */
-.toolbar { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-4); }
 .builder { display: grid; grid-template-columns: minmax(min(340px, 100%), 480px) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .form { padding: var(--space-2) var(--space-4) var(--space-4); display: grid; gap: 4px; }
 .form fieldset { border: 0; margin: 0; padding: var(--space-4) 0; border-top: var(--border-w) solid var(--line); display: grid; gap: var(--space-3); min-width: 0; }
 .form fieldset:first-child { border-top: 0; }
 .form legend { font-weight: 800; padding: 0; margin-bottom: 4px; }
-.form label:not(.check):not(.btn) { display: grid; gap: var(--space-1); font-size: var(--text-xs); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; min-width: 0; }
-.form label:not(.check):not(.btn) > .input, .form label:not(.check):not(.btn) > .select, .form label .inline { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--fg); }
-.form .input, .form .select { width: 100%; }
-.form textarea.input { resize: vertical; min-height: 4.5em; }
-.input[readonly] { color: var(--muted); }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: var(--space-3); }
+.form label:not(.check):not([class~="btn"]) { display: grid; gap: var(--space-1); font-size: var(--text-xs); font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; min-width: 0; }
+.form label:not(.check):not([class~="btn"]) > input, .form label:not(.check):not([class~="btn"]) > select, .form label .inline { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--fg); }
 .inline { display: flex; gap: 6px; }
-.inline .input { flex: 1; }
-.file-btn { position: relative; cursor: pointer; }
-.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.inline input { flex: 1; }
 
 /* line cards (work on phones too) */
 .lines { display: grid; gap: var(--space-2); }
 .line { display: grid; gap: var(--space-2); padding: var(--space-3); border: var(--border-w) solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
 .line .l-top { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); align-items: start; }
-.line .l-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: var(--space-2); }
-.line .l-grid.five { grid-template-columns: 1.2fr 0.8fr 1fr 1fr 0.8fr; }
 .line .l-acties { display: flex; gap: 4px; }
 .line .l-bedrag { font-variant-numeric: tabular-nums; font-weight: 800; text-align: right; }
 .line .l-foot { display: flex; justify-content: space-between; align-items: center; }
@@ -69,14 +58,12 @@
 /* ---------- invoice list ---------- */
 .list-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-4); flex-wrap: wrap; }
 .list-head .search-box { max-width: 300px; width: 100%; }
-.list-head .input { width: 100%; }
-.table-scroll { overflow-x: auto; }
+.list-head input { width: 100%; }
 table.list { width: 100%; border-collapse: collapse; }
 table.list th, table.list td { padding: var(--space-2) var(--space-4); border-top: var(--border-w) solid var(--line); text-align: left; white-space: nowrap; }
 table.list th { color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .05em; }
 table.list td.r, table.list th.r { text-align: right; }
 .acties-cell { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-.status-select { width: auto; }
 #lijst-leeg { padding: 0 var(--space-4) var(--space-4); }
 
 /* ==========================================================================
@@ -138,15 +125,12 @@ table.list td.r, table.list th.r { text-align: right; }
   .sheet-wrap { max-height: none; }
 }
 @media (max-width: 760px) {
-  .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  .line .l-grid, .line .l-grid.five { grid-template-columns: 1fr 1fr; }
+
   .span-2 { grid-column: auto; }
   .form { padding: 4px var(--space-3) var(--space-3); }
   .sheet-wrap { padding: var(--space-2); }
   .hide-sm { display: none; }
   .topbar { grid-template-columns: 1fr; }
-  .tabs { width: 100%; }
-  .tab { flex: 1; }
 }
 
 /* ==========================================================================
@@ -155,7 +139,7 @@ table.list td.r, table.list th.r { text-align: right; }
 @page { size: A4; margin: 0; }
 @media print {
   html, body { background: #fff !important; }
-  .no-print, .topbar, .toolbar, .form, .preview-head, .panel-view:not(#panel-builder), .activity, .toasts, .ask { display: none !important; }
+  .no-print, .topbar, .form, .preview-head, [role="tabpanel"]:not(#panel-builder), .activity, .toasts, .ask { display: none !important; }
   .frame, main, #panel-builder, .builder, .preview-col, #sheet-wrap {
     display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; border: 0 !important;
     background: #fff !important; box-shadow: none !important; overflow: visible !important; max-height: none !important; position: static !important; zoom: 1 !important;
