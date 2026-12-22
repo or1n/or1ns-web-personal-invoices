@@ -33,6 +33,12 @@ Invoices and Quotes: builder and preview of the demo profile jane-doe (invented 
 
 <img src="docs/screenshots/invoices.png" width="900" alt="Invoices and Quotes">
 
+Wide screens: the same page at 1440 and 3840 wide.
+
+<img src="docs/screenshots/invoices-1440.png" width="900" alt="Invoices and Quotes at 1440 wide">
+
+<img src="docs/screenshots/invoices-3840.png" width="900" alt="Invoices and Quotes at 3840 wide">
+
 ## Features
 
 ### Client and project
