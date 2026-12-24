@@ -2,7 +2,7 @@
 
 **Invoices and quotes with a live A4 preview and PDF export**
 
-![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Attribution License](https://img.shields.io/badge/licence-Attribution-blue?style=flat-square)](LICENSE)
+![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 [What it does](#what-it-does) · [Features](#features) · [How it is built](#how-it-is-built) · [Run](#run) · [Security](#security) · [Credits](#credits-and-licence)
 
@@ -38,6 +38,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Invoice list** | All invoices and quotes with their status. |
 | **Settings** | Seller details, logo, default rate and payment terms, and fonts per part of the invoice. |
 | **Profiles** | Each profile keeps its own invoices and settings. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`) and "+ Profile" makes a new one. The example profile "jane-doe" is created on first start. |
+| **Backup** | Export and import all invoices as JSON. |
 
 <details>
 <summary><b>Feature screenshots (5)</b></summary>
@@ -114,7 +115,7 @@ Report a problem privately through this repository's GitHub security advisories.
 
 ## Credits and licence
 
-Code and design by or1n. Licensed under the [Attribution License](LICENSE); third-party material is listed in [CREDITS.md](CREDITS.md).
+Code and design by or1n, under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). Third-party material is listed in [CREDITS.md](CREDITS.md) and keeps its own terms.
 
 <!-- shared:begin -->
 > [!NOTE]
