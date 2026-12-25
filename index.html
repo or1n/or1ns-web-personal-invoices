@@ -8,9 +8,9 @@
 <title>Invoices</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <script src="/shared/js/boot-prefs.js" data-lang="en" data-theme="system"></script>
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.36">
-<link rel="stylesheet" href="css/fonts.css?v=0.0.36">
-<link rel="stylesheet" href="css/app.css?v=0.0.36">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.37">
+<link rel="stylesheet" href="css/fonts.css?v=0.0.37">
+<link rel="stylesheet" href="css/app.css?v=0.0.37">
 </head>
 <body>
 <div class="frame">
@@ -25,7 +25,7 @@
     <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" data-icon="⚙" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
   </nav>
   <div class="topbar__actions">
-    <label class="profile-pick"><span class="muted small hide-sm" data-i18n="ui.profile">Profiel</span> <select id="profile-pick" class="select" aria-label="Profiel"></select></label>
+    <label class="profile-pick"><span class="muted small hide-sm" data-i18n="ui.profile">Profiel</span> <select id="profile-pick" class="select" aria-label="Profiel" data-i18n-aria="ui.profile"></select></label>
     <button id="profile-new" class="btn btn--ghost btn--sm" type="button" data-i18n="ui.profileNew">+ Profiel</button>
     <span id="save-status" class="muted small hide-sm" aria-live="polite"></span>
     <button id="btn-pdf" class="btn btn--primary" type="button" data-i18n="ui.pdf">Exporteer PDF</button>
@@ -154,7 +154,7 @@
         <label class="search-box"><input class="input" type="search" id="zoek" data-i18n-ph="ui.zoek" data-i18n-aria="ui.zoek" placeholder="Zoek op nummer of klant" aria-label="Zoek facturen"></label>
       </div>
       <div class="table-wrap">
-        <table class="list">
+        <table class="ui-table">
           <thead>
             <tr><th data-i18n="doc.nummer">Nummer</th><th data-i18n="ui.klant">Klant</th><th data-i18n="ui.factuurdatum">Datum</th><th class="r" data-i18n="ui.bedrag">Totaal</th><th data-i18n="ui.status">Status</th><th class="r"></th></tr>
           </thead>
@@ -205,7 +205,7 @@
 
 </main>
 </div>
-<script type="module" src="js/app.mjs?v=0.0.36"></script>
+<script type="module" src="js/app.mjs?v=0.0.37"></script>
 <script type="module" src="/shared/js/suite-bar.mjs?app=invoices&header=x-invoices-app"></script>
 </body>
 </html>

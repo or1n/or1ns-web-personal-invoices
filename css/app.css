@@ -58,10 +58,6 @@
 .list-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-4); flex-wrap: wrap; }
 .list-head .search-box { max-width: 300px; width: 100%; }
 .list-head input { width: 100%; }
-table.list { width: 100%; border-collapse: collapse; }
-table.list th, table.list td { padding: var(--space-2) var(--space-4); border-top: var(--border-w) solid var(--line); text-align: left; white-space: nowrap; }
-table.list th { color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .05em; }
-table.list td.r, table.list th.r { text-align: right; }
 .acties-cell { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 #lijst-leeg { padding: 0 var(--space-4) var(--space-4); }
 
