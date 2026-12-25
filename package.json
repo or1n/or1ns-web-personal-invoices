@@ -4,6 +4,6 @@
   "private": true, "license": "Apache-2.0",
   "type": "module",
   "description": "Invoice builder (Monoframe): A4 preview and PDF, NL/EN, KOR-proof. Part of web-apps; uses the shared UI.",
-  "scripts": { "start": "node server.mjs", "test": "node --test tests/calc.test.mjs" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
   "engines": { "node": ">=20" }
 }

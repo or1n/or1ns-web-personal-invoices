@@ -1,18 +1,18 @@
-# Invoices and Quotes
+# Invoices
 
-**Invoices and quotes with a live A4 preview and PDF export**
+**Invoices with a live A4 preview and PDF export**
 
 ![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 [What it does](#what-it-does) · [Features](#features) · [How it is built](#how-it-is-built) · [Run](#run) · [Security](#security) · [Credits](#credits-and-licence)
 
-<img src="docs/screenshots/invoices.png" width="900" alt="Invoices and Quotes">
+<img src="docs/screenshots/invoices.png" width="900" alt="Invoices">
 
 ## What it does
 
 - Clients, lines, VAT, discounts and invoice numbers.
 - A live A4 preview that is also what prints.
-- A searchable list of every invoice and quote.
+- A searchable list of every invoice.
 
 Screenshots use the invented demo profile `jane-doe`; dark theme.
 
@@ -22,9 +22,9 @@ Screenshots use the invented demo profile `jane-doe`; dark theme.
 
 Wide screens: the same page at 1440 and 3840 wide.
 
-<img src="docs/screenshots/invoices-1440.png" width="900" alt="Invoices and Quotes">
+<img src="docs/screenshots/invoices-1440.png" width="900" alt="Invoices">
 
-<img src="docs/screenshots/invoices-3840.png" width="900" alt="Invoices and Quotes">
+<img src="docs/screenshots/invoices-3840.png" width="900" alt="Invoices">
 
 </details>
 
@@ -35,10 +35,10 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Client and project** | Customer details, invoice number, date, payment terms and the small business scheme (KOR) switch. |
 | **Lines, discount and totals** | Lines with description, date, quantity, rate and VAT, a discount, and an amount already settled. |
 | **Live A4 preview** | The invoice as it prints or saves as PDF, in Dutch or English. |
-| **Invoice list** | All invoices and quotes with their status. |
+| **Invoice list** | All invoices with their status. |
 | **Settings** | Seller details, logo, default rate and payment terms, and fonts per part of the invoice. |
 | **Profiles** | Each profile keeps its own invoices and settings. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`) and "+ Profile" makes a new one. The example profile "jane-doe" is created on first start. |
-| **Backup** | Export and import all invoices as JSON. |
+| **Backup** | Export and import all invoices and the settings as JSON. |
 
 <details>
 <summary><b>Feature screenshots (5)</b></summary>
@@ -68,7 +68,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 
 ## How it is built
 
-<img src="docs/diagrams/how-it-works.svg" width="900" alt="How Invoices and Quotes works">
+<img src="docs/diagrams/how-it-works.svg" width="900" alt="How Invoices works">
 
 | Layer | How |
 | --- | --- |

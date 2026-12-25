@@ -1,23 +1,20 @@
 // Invoices page language, theme, form and preview (split from app.mjs).
 import { EENHEDEN, BTW_TARIEVEN, SECTIES, FONTS, DEFAULT_TYPO, computeTotals, fmtEUR, validate } from "./calc.mjs";
-import { setPref } from "/shared/js/suite-prefs.mjs";
 import { renderSheet } from "./render.mjs";
 import { html, fresh } from "/shared/js/view.mjs";
 import { setLang } from "./i18n.mjs";
-import { $, $$, current, getPath, lang, renderAll, state, tr } from "./app-state.mjs";
-import { scheduleSave, setStatus } from "./app-save.mjs";
+import { $, $$, current, getPath, lang, state, tr } from "./app-state.mjs";
 
 // ---------- Taal & thema ----------
 
 export function applyLanguage() {
   setLang(lang());
   document.documentElement.lang = lang();
-  document.title = lang() === 'en' ? 'Invoices and Quotes' : 'Facturen en offertes';
+  document.title = tr('ui.brand');
   $$('[data-i18n]').forEach((el) => { (el.querySelector('.tab__txt') || el).textContent = tr(el.dataset.i18n); });   // a header tab keeps its icon
   $$('[data-i18n-ph]').forEach((el) => { el.placeholder = tr(el.dataset.i18nPh); });
   $$('[data-i18n-title]').forEach((el) => { el.title = tr(el.dataset.i18nTitle); });
-  $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang())));
-  renderThemeButton();
+  $$('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
 }
 
 // The shared design sets colours through data-theme (dark or light); "system" follows the PC.
@@ -25,34 +22,6 @@ export function applyTheme() {
   const th = state.settings.theme;
   const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  renderThemeButton();
-}
-
-function renderThemeButton() {
-  if (!$('#btn-theme')) return;   // the theme button lives in the shared header
-  const th = state.settings?.theme || 'system';
-  const icon = { system: '◐', light: '☀', dark: '☾' }[th];
-  $('#theme-icon').textContent = icon;
-  $('#theme-label').textContent = tr(`ui.thema.${th}`);
-  $('#btn-theme').title = `${tr('ui.thema')}: ${tr(`ui.thema.${th}`)}`;
-}
-
-export function cycleTheme() {
-  state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
-  scheduleSave();
-  setPref('theme', state.settings.theme);
-  applyTheme();
-}
-
-export function setLanguage(l) {
-  if (l === lang()) return;
-  state.settings.lang = l;
-  setPref('lang', l);
-  scheduleSave();
-  applyLanguage();
-  renderAll();
-  renderTypoGrid();
-  setStatus(tr('ui.opgeslagen'));
 }
 
 // ---------- Formulier ----------
@@ -145,7 +114,21 @@ export function renderTypoGrid() {
 export function renderPreview() {
   fresh(renderSheet(current(), { lang: lang(), logo: state.settings.logo }), $('#sheet'));
   fitToA4();
+  fitToColumn();
+  // fonts and the logo may arrive after this: measure again then
+  document.fonts?.ready.then(fitToA4);
+  $('#sheet img.doc-logo')?.decode().then(fitToA4, () => {});
 }
+
+// The whole sheet is scaled to the preview column (print sets zoom 1 again).
+function fitToColumn() {
+  const wrap = $('#sheet-wrap');
+  if (!wrap?.clientWidth) return;   // hidden tab
+  const css = getComputedStyle(wrap);
+  const room = wrap.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  $('#sheet').style.zoom = String(Math.min(1, room / (210 * MM)));
+}
+export const watchPreview = () => new ResizeObserver(fitToColumn).observe($('#sheet-wrap'));
 
 // One A4, always: when the invoice is taller than a page, everything (text and spacing) is made smaller by the same
 // factor, so the layout stays the same. Measured on a hidden copy at real A4 width, without the preview's zoom.
@@ -153,6 +136,7 @@ const MM = 96 / 25.4;
 function fitToA4() {
   const doc = $('#sheet .doc');
   if (!doc) return 1;
+  Object.assign(doc.style, { zoom: '', width: '', minHeight: '', maxWidth: '' });
   const probe = $('#sheet').cloneNode(true);
   Object.assign(probe.style, { position: 'absolute', left: '-10000px', top: '0', width: '210mm', maxWidth: 'none', zoom: '1', visibility: 'hidden' });
   document.body.append(probe);
@@ -165,7 +149,7 @@ function fitToA4() {
   const note = $('#fit-note');
   if (note) {
     note.hidden = f >= 1;
-    note.textContent = lang() === 'en' ? `Made ${Math.round(f * 100)}% size to fit one A4` : `Verkleind tot ${Math.round(f * 100)}% om op één A4 te passen`;
+    note.textContent = tr('ui.verklein', { pct: Math.round(f * 100) });
   }
   return f;
 }
@@ -174,6 +158,9 @@ export function updateErrors() {
   const fouten = validate(current(), lang());
   const box = $('#errors');
   box.hidden = fouten.length === 0;
+  const shown = [lang(), ...fouten].join();
+  if (box.dataset.shown === shown) return fouten;   // role=alert: do not announce the same list on every keystroke
+  box.dataset.shown = shown;
   fresh(fouten.length
     ? html`<strong>${tr('ui.errTitel')}</strong><ul>${fouten.map((f) => html`<li>${f}</li>`)}</ul>`
     : '', box);

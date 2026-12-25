@@ -8,7 +8,7 @@ import { html, fresh, sty } from "/shared/js/view.mjs";
 import { startLoad } from "/shared/js/loader.mjs";
 import { showPageError } from "/shared/js/data-states.mjs";
 import { t, setLang } from "./i18n.mjs";
-import { applyLanguage, applyTheme, renderForm, renderPreview, renderTypoGrid } from "./app-form.mjs";
+import { applyLanguage, applyTheme, renderForm, renderPreview, renderTypoGrid, watchPreview } from "./app-form.mjs";
 import { persist, renderLogoPreview, setStatus } from "./app-save.mjs";
 import { bindEvents, fillSettingsForm, renderList, showTab } from "./app-list.mjs";
 
@@ -23,7 +23,7 @@ export const state = {
   invoices: [],
   currentId: null,
   settings: null,
-  saveTimer: null,
+  reloading: false,
 };
 
 export const current = () => state.invoices.find((i) => i.id === state.currentId);
@@ -52,7 +52,7 @@ async function drawProfiles() {
   try { const names = await store.profiles(); fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === store.profile}>${n}</option>`)}`, pick); } catch { /* the picker stays empty */ }
   pick.addEventListener('change', () => goProfile(pick.value));
   document.getElementById('profile-new')?.addEventListener('click', async () => {
-    const name = await ask({ title: t('ui.profileNew'), input: { label: 'Naam / Name', value: '', placeholder: 'jane-doe' } });
+    const name = await ask({ title: t('ui.profileNew'), input: { label: t('ui.naam'), value: '', placeholder: 'jane-doe' } });
     if (!name) return;
     const [made, why] = await store.createProfile(String(name));
     if (made) goProfile(made); else toast(why, { tone: 'warn' });
@@ -66,7 +66,14 @@ export async function init() {
   try { data = await store.load(); load.done(); }
   catch (err) {
     load.fail('the server is not reachable'); showPageError(err, { message: 'Kan de gegevens niet laden / Could not load the invoices' });
-    fresh(html`<p class="ui-card" ${sty("padding:16px")}>${tr("ui.serverDown1")} <strong>Start Invoices.cmd</strong> ${tr("ui.serverDown2")}</p>`, $('main'));
+    setLang(getPref('lang'));   // no settings yet: the suite's language
+    fresh(html`<p class="ui-card" ${sty("padding:16px")}>${t("ui.serverDown1")} <strong>Start Invoices.cmd</strong> ${t("ui.serverDown2")}</p>`, $('main'));
+    return;
+  }
+  // a damaged data file: say so and stop, so nothing is written over it
+  if (data.corrupt) {
+    setLang(getPref('lang'));
+    fresh(html`<p class="ui-card" ${sty("padding:16px")} role="alert">${t("ui.beschadigd")}</p>`, $('main'));
     return;
   }
   state.settings = data.settings;
@@ -89,6 +96,7 @@ export async function init() {
   applyTheme();
   applyLanguage();
   bindEvents();
+  watchPreview();
   fillSettingsForm();
   showTab(location.hash.replace('#', '') || 'builder', { updateHash: false });
   renderAll();

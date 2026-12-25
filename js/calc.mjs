@@ -51,7 +51,11 @@ export const DEFAULT_SETTINGS = {
   typografie: structuredClone(DEFAULT_TYPO),
 };
 
-export const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+// Half a cent rounds away from zero; toPrecision removes binary noise first (1.005 is stored as 1.00499999999999989).
+export const round2 = (n) => {
+  const v = Number(n) || 0;
+  return (Math.sign(v) * Math.round(Number((Math.abs(v) * 100).toPrecision(15)))) / 100 || 0;
+};
 
 // ---------- Datum & nummer ----------
 
@@ -61,14 +65,18 @@ export const todayISO = (d = new Date()) => {
   return `${d.getFullYear()}-${m}-${day}`;
 };
 
+export const isDate = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(iso) && !Number.isNaN(new Date(iso + 'T12:00:00').getTime());
+
 export const addDays = (iso, days) => {
+  if (!isDate(iso)) return '';
   const d = new Date(iso + 'T12:00:00');
   d.setDate(d.getDate() + Number(days || 0));
-  return todayISO(d);
+  return Number.isNaN(d.getTime()) ? '' : todayISO(d);
 };
 
 // Factuurnummer JJJJ-Qn-MM-DD, bv. 2026-Q4-11-15. Bestaat het al, dan -2, -3, ...
 export function invoiceNumber(datumISO, bestaand = []) {
+  if (!isDate(datumISO)) return '';
   const [y, m, d] = datumISO.split('-');
   const q = Math.floor((Number(m) - 1) / 3) + 1;
   const base = `${y}-Q${q}-${m}-${d}`;
@@ -77,6 +85,10 @@ export function invoiceNumber(datumISO, bestaand = []) {
   while (bestaand.includes(`${base}-${i}`)) i++;
   return `${base}-${i}`;
 }
+
+/** The number after a date change: only a draft with a complete date is renumbered; sent and paid invoices keep theirs. */
+export const numberForDate = (inv, bestaand = []) =>
+  inv.status === 'concept' && isDate(inv.datum) ? invoiceNumber(inv.datum, bestaand) : inv.nummer;
 
 // ---------- Opmaak (locale volgt de factuurtaal) ----------
 
@@ -92,7 +104,7 @@ export const fmtEUR = (n, lang = 'nl') =>
 export const fmtNum = (n, lang = 'nl') =>
   formatter(lang, { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(n) || 0);
 export const fmtDate = (iso, lang = 'nl') =>
-  iso ? new Intl.DateTimeFormat(LOCALE[lang] || 'nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
+  isDate(iso) ? new Intl.DateTimeFormat(LOCALE[lang] || 'nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
     .format(new Date(iso + 'T12:00:00')) : '';
 
 // ---------- Berekeningen ----------
@@ -112,21 +124,27 @@ export function computeTotals(inv) {
   korting = Math.min(Math.max(korting, 0), subtotaal);
 
   const netto = round2(subtotaal - korting);
-  const factor = subtotaal > 0 ? netto / subtotaal : 0;
 
-  // Btw per regel over het bedrag na korting, daarna gegroepeerd per tarief.
+  // VAT per rate over the printed base. The discount is shared over the rates in cents; the rounding remainder goes to
+  // the largest group, so the bases always add up to the net amount.
   const groepen = {};
   let btwTotaal = 0;
   if (!inv.kor) {
     for (const r of regels) {
-      const net = round2(r.bedrag * factor);
       const tarief = Number(r.btw ?? 21);
-      const btw = round2((net * tarief) / 100);
       groepen[tarief] ??= { tarief, grondslag: 0, bedrag: 0 };
-      groepen[tarief].grondslag = round2(groepen[tarief].grondslag + net);
-      groepen[tarief].bedrag = round2(groepen[tarief].bedrag + btw);
-      btwTotaal = round2(btwTotaal + btw);
+      groepen[tarief].grondslag = round2(groepen[tarief].grondslag + r.bedrag);
     }
+    const lijst = Object.values(groepen);
+    const kortingCent = Math.round(korting * 100);
+    const delen = lijst.map((g) => (subtotaal > 0 ? Math.round((kortingCent * g.grondslag) / subtotaal) : 0));
+    const rest = kortingCent - delen.reduce((s, d) => s + d, 0);
+    if (rest) delen[lijst.reduce((best, g, i) => (g.grondslag > lijst[best].grondslag ? i : best), 0)] += rest;
+    lijst.forEach((g, i) => {
+      g.grondslag = round2(g.grondslag - delen[i] / 100);
+      g.bedrag = round2((g.grondslag * g.tarief) / 100);
+      btwTotaal = round2(btwTotaal + g.bedrag);
+    });
   }
 
   const totaal = round2(netto + btwTotaal);
@@ -153,8 +171,10 @@ export function validate(inv, lang = 'nl') {
   const tr = (key, vars) => translate(lang, key, vars);
   const fouten = [];
   if (!inv.nummer) fouten.push(tr('err.nummer'));
-  if (!inv.datum) fouten.push(tr('err.datum'));
+  if (!isDate(inv.datum)) fouten.push(tr('err.datum'));
   if (!inv.naar?.naam?.trim()) fouten.push(tr('err.klant'));
+  if (!inv.van?.naam?.trim() || inv.van.naam === DEFAULT_SELLER.naam) fouten.push(tr('err.verkoper'));
+  if (!inv.van?.iban?.trim() || inv.van.iban === DEFAULT_SELLER.iban) fouten.push(tr('err.iban'));
   if (!inv.regels?.length) fouten.push(tr('err.geenRegels'));
   inv.regels?.forEach((r, i) => {
     if (!r.omschrijving?.trim()) fouten.push(tr('err.omschr', { n: i + 1 }));

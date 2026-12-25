@@ -1,4 +1,4 @@
-# Credits: Invoices and Quotes
+# Credits: Invoices
 
 Code, documentation and original design: **[or1n](https://github.com/or1n)**.
 

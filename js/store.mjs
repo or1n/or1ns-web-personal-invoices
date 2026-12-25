@@ -1,6 +1,7 @@
 // Storage on this PC through the local server (data/invoices.json). The rest of the app only uses these functions.
 // Every write sends the `saved` stamp it last read; if another tab saved in between, the server answers 409.
 import { DEFAULT_SETTINGS } from './calc.mjs';
+import { fitsKeepalive } from '/shared/js/saver.mjs';
 
 const HEADERS = { 'content-type': 'application/json', 'x-invoices-app': '1' };
 let saved = null;
@@ -25,15 +26,15 @@ export async function load() {
   if (!r.ok) throw new Error(`Server answered ${r.status}`);
   const d = await r.json();
   saved = d.saved;
-  return { invoices: d.invoices, settings: { ...structuredClone(DEFAULT_SETTINGS), ...d.settings }, first: !d.saved };
+  return { invoices: d.invoices, settings: { ...structuredClone(DEFAULT_SETTINGS), ...d.settings }, first: !d.saved, corrupt: !!d.corrupt };
 }
 
-/** Saves; returns 'ok', 'conflict' (changed in another tab) or 'error'. */
+/** One request; returns 'ok', 'conflict' (changed in another tab) or 'error'. The page's saver runs them one at a time,
+ *  and the stamp is read when the request is made, so a queued save uses the stamp of the one before it. */
 export async function save(data, { keepalive = false } = {}) {
   try {
     const body = JSON.stringify({ ...data, base: saved });
-    // browsers allow keepalive (a save that outlives the tab) only for bodies up to 64 KB
-    const r = await fetch('/api/state' + q, { method: 'POST', headers: HEADERS, keepalive: keepalive && body.length < 60000, body });
+    const r = await fetch('/api/state' + q, { method: 'POST', headers: HEADERS, keepalive: keepalive && fitsKeepalive(body), body });
     if (r.status === 409) return 'conflict';
     if (!r.ok) return 'error';
     saved = (await r.json()).saved;
@@ -42,3 +43,7 @@ export async function save(data, { keepalive = false } = {}) {
     return 'error';
   }
 }
+
+/** Whether these data are small enough to be sent while the page closes. */
+export const fitsOnLeave = (data) => fitsKeepalive(JSON.stringify({ ...data, base: saved }));
+

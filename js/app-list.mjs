@@ -1,10 +1,11 @@
 // Invoices page list, settings, tabs and events (split from app.mjs).
-import { DEFAULT_TYPO, computeTotals, fmtEUR, fmtDate, invoiceNumber, newInvoice } from "./calc.mjs";
+import { DEFAULT_TYPO, computeTotals, fmtEUR, fmtDate, newInvoice, numberForDate } from "./calc.mjs";
 import { initTabs, selectTab } from "/shared/js/ui.mjs";
+import { bindLeave } from "/shared/js/saver.mjs";
 import { html, fresh } from "/shared/js/view.mjs";
 import { $, $$, allNumbers, current, getPath, lang, renderAll, setPath, state, tr } from "./app-state.mjs";
-import { applyTheme, cycleTheme, renderLines, renderPreview, setLanguage } from "./app-form.mjs";
-import { changed, downloadJson, duplicateCurrent, exportPdf, fillDummy, importJson, lineAction, newBlank, persist, readLogo, regenerateNumber, renderLogoPreview, saveNow, scheduleSave, setStatus, yesNo } from "./app-save.mjs";
+import { applyTheme, renderForm, renderLines, renderPreview } from "./app-form.mjs";
+import { changed, downloadJson, duplicateCurrent, exportPdf, fillDummy, flushOnLeave, atRisk, importJson, lineAction, newBlank, readLogo, regenerateNumber, renderLogoPreview, saveNow, scheduleSave, useSettings, yesNo } from "./app-save.mjs";
 
 // ---------- Lijst ----------
 
@@ -57,6 +58,9 @@ export function showTab(name, { updateHash = true } = {}) {
   $$('[role="tabpanel"]').forEach((p) => { p.hidden = p.id !== `panel-${tab}`; });
   $('#btn-pdf').style.display = tab === 'builder' ? '' : 'none';
   if (updateHash) history.replaceState(null, '', `#${tab}`);
+  // the other tab may have changed the same invoice
+  if (tab === 'lijst') renderList();
+  if (tab === 'builder' && state.currentId) { renderForm(); renderPreview(); }
 }
 
 // ---------- Events ----------
@@ -76,7 +80,7 @@ export function bindEvents() {
       else v = el.value;
       setPath(inv, el.dataset.path, v);
       if (el.dataset.path === 'datum') {
-        inv.nummer = invoiceNumber(inv.datum, allNumbers(inv.id));
+        inv.nummer = numberForDate(inv, allNumbers(inv.id));
         $('#f-nummer').value = inv.nummer;
       }
       if (el.dataset.path === 'kor') renderLines();   // btw-kolom verandert
@@ -105,8 +109,6 @@ export function bindEvents() {
     const b = /** @type {any} */ (e.target).closest('button');
     if (!b) return;
 
-    if (b.dataset.lang) return setLanguage(b.dataset.lang);
-    if (b.id === 'btn-theme') return cycleTheme();
     if (b.id === 'btn-pdf') return exportPdf();
     if (b.id === 'logo-wis') {
       state.settings.logo = null;
@@ -123,6 +125,7 @@ export function bindEvents() {
       case 'dummy': return fillDummy();
       case 'duplicate': return duplicateCurrent();
       case 'renumber': return regenerateNumber();
+      case 'use-settings': return useSettings();
       case 'add-line': return lineAction('line-add');
       case 'export-json': return downloadJson();
     }
@@ -181,7 +184,6 @@ export function bindEvents() {
       : el.type === 'number' ? Number(el.value || 0) : el.value;
     setPath(state.settings, el.dataset.set, v);
     scheduleSave();
-    setStatus(tr('ui.opgeslagen'));
   });
 
   // Sneltoetsen
@@ -193,8 +195,7 @@ export function bindEvents() {
   });
 
   window.addEventListener('hashchange', () => showTab(location.hash.replace('#', ''), { updateHash: false }));
-  // closing the tab within the save delay still saves (keepalive outlives the page)
-  window.addEventListener('pagehide', () => { if (state.saveTimer) persist({ keepalive: true }); });
+  bindLeave({ leave: flushOnLeave, risk: atRisk, target: window });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (state.settings.theme === 'system') applyTheme();
   });

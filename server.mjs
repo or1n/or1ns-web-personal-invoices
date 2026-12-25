@@ -1,5 +1,5 @@
 // Local server for Invoices (Monoframe invoice builder). Node built-ins and the shared helpers only.
-// Data lives in data/ (git-ignored):
+// Data lives in the userdata folder (not in git):
 //   invoices.json             { v, saved, invoices: [...], settings: {...} }  (the schema is in js/calc.mjs)
 //   backups/invoices-<day>.json   one copy per day, made before the first change of that day
 // It answers only on this PC and only to its own page (shared guard).
@@ -16,12 +16,13 @@ import { profileRoutes } from "../../shared/node/profile-routes.mjs";
 import { s as sc } from "../../shared/node/schema.mjs";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { demoInvoices } from "./js/demo.mjs";
-import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
+import { writeAtomic } from "../../shared/node/files.mjs";
+import { MAX_INVOICES, pruneBackups, readStore } from "./store-files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
 const LEGACY_DATA = join(ROOT, "data");
-const DATA = userDataDir({ suite: "PersonalSuite", app: "invoices", legacy: LEGACY_DATA });   // your data lives in your AppData (PersonalSuite); the old folder is only copied from, once
+const DATA = userDataDir({ suite: "PersonalSuite", app: "invoices", legacy: LEGACY_DATA });   // your data lives in the userdata folder (PersonalSuite); the old data/ folder is only copied from, once
 const STORE = { suite: "PersonalSuite", app: "invoices", dir: DATA }; startMirror(STORE);
 // Profiles: "main" is data/invoices.json (as before); every other profile is its own folder data/profiles/<name>/invoices.json.
 const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
@@ -45,10 +46,7 @@ const MAX_LOGO = 600_000; // a 400 KB picture as a data URL
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
-async function readData(profile = "main") {
-  const f = await readJsonFile(fileOf(profile), null);
-  return { invoices: Array.isArray(f?.invoices) ? f.invoices : [], settings: isObj(f?.settings) ? f.settings : {}, saved: f?.saved || null };
-}
+const readData = (profile = "main") => readStore(fileOf(profile));
 
 // Light checks only: the page owns the invoice rules (calc.mjs validates before a PDF is made).
 function cleanInvoice(inv) {
@@ -69,11 +67,12 @@ const writeData = (body, profile = "main") => serial(async () => {
   const FILE = fileOf(profile), BACKUPS = backupsOf(profile);
   const before = await readData(profile);
   if (body.base !== undefined && before.saved && body.base !== before.saved) throw httpError(409, "Changed in another tab; reloading.");
-  const invoices = Array.isArray(body.invoices) ? body.invoices.slice(0, 5000).map(cleanInvoice).filter(Boolean) : before.invoices;
+  if (body.invoices?.length > MAX_INVOICES) throw httpError(413, `More than ${MAX_INVOICES} invoices: nothing was saved`);
+  const invoices = Array.isArray(body.invoices) ? body.invoices.map(cleanInvoice).filter(Boolean) : before.invoices;
   const settings = isObj(body.settings) ? cleanSettings(body.settings) : before.settings;
   await mkdir(BACKUPS, { recursive: true });
   const day = new Date().toISOString().slice(0, 10), copy = join(BACKUPS, `invoices-${day}.json`);
-  if (before.saved && !(await stat(copy).catch(() => null))) await copyFile(FILE, copy);
+  if (before.saved && !(await stat(copy).catch(() => null))) { await copyFile(FILE, copy); await pruneBackups(BACKUPS); }
   const saved = new Date().toISOString();
   await writeAtomic(FILE, JSON.stringify({ v: 1, saved, invoices, settings }, null, 2) + "\n");
   return { ok: true, saved, count: invoices.length };

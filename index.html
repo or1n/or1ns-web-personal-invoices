@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Invoices: fill in, live A4 preview, export to PDF. Dutch and English, KOR-proof.">
 <meta name="color-scheme" content="light dark">
-<title>Invoices and Quotes</title>
+<title>Invoices</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <script src="/shared/js/boot-prefs.js" data-lang="en" data-theme="system"></script>
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.34">
-<link rel="stylesheet" href="css/fonts.css?v=0.0.34">
-<link rel="stylesheet" href="css/app.css?v=0.0.34">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.35">
+<link rel="stylesheet" href="css/fonts.css?v=0.0.35">
+<link rel="stylesheet" href="css/app.css?v=0.0.35">
 </head>
 <body>
 <div class="frame">
@@ -19,7 +19,7 @@
     <img class="brand__icon" src="assets/icon.svg" alt="" width="28" height="28">
     <div><p class="brand__title" data-i18n="ui.brand">Invoices</p><p class="brand__sub" id="brand-sub"></p></div>
   </div>
-  <nav class="tabs tabs--stretch" role="tablist" aria-label="Onderdelen" id="tabs">
+  <nav class="tabs tabs--stretch" role="tablist" aria-label="Onderdelen" data-i18n-aria="ui.onderdelen" id="tabs">
     <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-icon="✎" data-i18n="ui.tab.builder">Builder</button>
     <button class="tab" role="tab" id="tab-btn-lijst" aria-controls="panel-lijst" aria-selected="false" data-view="lijst" data-icon="☰" tabindex="-1" data-i18n="ui.tab.lijst">Facturen</button>
     <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" data-icon="⚙" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
@@ -42,7 +42,7 @@
       <button class="btn btn--sm" type="button" data-action="duplicate" data-i18n="ui.dupliceer">Dupliceren</button>
       <span class="spacer"></span>
       <button class="btn btn--ghost btn--sm" type="button" data-action="export-json" data-i18n="ui.backup">Backup (JSON)</button>
-      <label class="btn btn--ghost btn--sm ui-file-btn"><span data-i18n="ui.importeer">Importeren</span><input type="file" accept="application/json" id="import-file" hidden></label>
+      <label class="btn btn--ghost btn--sm ui-file-btn"><span data-i18n="ui.importeer">Importeren</span><input type="file" accept="application/json" id="import-file"></label>
     </div>
 
     <div class="builder">
@@ -117,6 +117,7 @@
 
         <fieldset>
           <legend data-i18n="ui.betalingOpmerking">Betaling en opmerking</legend>
+          <button class="btn btn--sm btn--ghost" type="button" data-action="use-settings" data-i18n="ui.gebruikGegevens">Huidige instellingen gebruiken</button>
           <div class="ui-cols">
             <label><span data-i18n="ui.iban">IBAN</span> <input class="input" data-path="van.iban"></label>
             <label><span data-i18n="ui.tnvLabel">T.n.v.</span> <input class="input" data-path="van.tnv"></label>
@@ -138,7 +139,7 @@
           <span class="small fit-note" id="fit-note" hidden></span>
           <span class="muted small hide-sm" data-i18n="ui.printHint">In het printvenster…</span>
         </div>
-        <div id="sheet-wrap" class="sheet-wrap" tabindex="0" role="region" aria-label="Invoice preview">
+        <div id="sheet-wrap" class="sheet-wrap" tabindex="0" role="region" aria-label="Invoice preview" data-i18n-aria="ui.voorbeeldRegio">
           <div id="sheet" class="sheet"></div>
         </div>
       </div>
@@ -150,7 +151,7 @@
     <div class="ui-card">
       <div class="list-head">
         <h2 data-i18n="ui.alleFacturen">Alle facturen</h2>
-        <label class="search-box"><input class="input" type="search" id="zoek" data-i18n-ph="ui.zoek" placeholder="Zoek op nummer of klant" aria-label="Zoek facturen"></label>
+        <label class="search-box"><input class="input" type="search" id="zoek" data-i18n-ph="ui.zoek" data-i18n-aria="ui.zoek" placeholder="Zoek op nummer of klant" aria-label="Zoek facturen"></label>
       </div>
       <div class="table-wrap">
         <table class="list">
@@ -184,7 +185,7 @@
         <div class="logo-row">
           <div id="logo-preview" class="logo-preview"></div>
           <div class="logo-acties">
-            <label class="btn btn--sm ui-file-btn"><span data-i18n="ui.logoKies">Logo kiezen</span><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" id="logo-file" hidden></label>
+            <label class="btn btn--sm ui-file-btn"><span data-i18n="ui.logoKies">Logo kiezen</span><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" id="logo-file"></label>
             <button type="button" class="btn btn--ghost btn--sm" id="logo-wis" data-i18n="ui.logoWis">Logo verwijderen</button>
           </div>
         </div>
@@ -204,7 +205,7 @@
 
 </main>
 </div>
-<script type="module" src="js/app.mjs?v=0.0.34"></script>
+<script type="module" src="js/app.mjs?v=0.0.35"></script>
 <script type="module" src="/shared/js/suite-bar.mjs?app=invoices&header=x-invoices-app"></script>
 </body>
 </html>
