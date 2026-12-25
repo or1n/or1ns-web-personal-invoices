@@ -146,6 +146,9 @@
   /* the printed page is the preview sheet itself: same width, same padding, same height as on screen */
   .sheet { width: 210mm !important; max-width: none !important; min-height: 0 !important; box-shadow: none !important; margin: 0 !important; zoom: 1 !important; transform: none !important; }
   .doc { box-sizing: border-box !important; min-height: 296.8mm !important; padding: 16mm 16mm 14mm !important; }
+  /* a long invoice keeps the same margins on page 2 and on */
+  .doc { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .doc .totalen, .doc .kor, .doc .betaling, .doc-foot { break-inside: avoid; }
   .doc, .doc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .doc .regels thead { display: table-header-group; }
   .doc-foot { position: relative; }

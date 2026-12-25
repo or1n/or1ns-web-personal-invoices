@@ -8,9 +8,9 @@
 <title>Invoices</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <script src="/shared/js/boot-prefs.js" data-lang="en" data-theme="system"></script>
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.38">
-<link rel="stylesheet" href="css/fonts.css?v=0.0.38">
-<link rel="stylesheet" href="css/app.css?v=0.0.38">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.39">
+<link rel="stylesheet" href="css/fonts.css?v=0.0.39">
+<link rel="stylesheet" href="css/app.css?v=0.0.39">
 </head>
 <body>
 <div class="frame">
@@ -19,11 +19,6 @@
     <img class="brand__icon" src="assets/icon.svg" alt="" width="28" height="28">
     <div><p class="brand__title" data-i18n="ui.brand">Invoices</p><p class="brand__sub" id="brand-sub"></p></div>
   </div>
-  <nav class="tabs tabs--stretch" role="tablist" aria-label="Onderdelen" data-i18n-aria="ui.onderdelen" id="tabs">
-    <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-icon="✎" data-i18n="ui.tab.builder">Builder</button>
-    <button class="tab" role="tab" id="tab-btn-lijst" aria-controls="panel-lijst" aria-selected="false" data-view="lijst" data-icon="☰" tabindex="-1" data-i18n="ui.tab.lijst">Facturen</button>
-    <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" data-icon="⚙" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
-  </nav>
   <div class="topbar__actions">
     <label class="profile-pick"><span class="muted small hide-sm" data-i18n="ui.profile">Profiel</span> <select id="profile-pick" class="select" aria-label="Profiel" data-i18n-aria="ui.profile"></select></label>
     <button id="profile-new" class="btn btn--ghost btn--sm" type="button" data-i18n="ui.profileNew">+ Profiel</button>
@@ -33,6 +28,11 @@
 </header>
 
 <main class="ib">
+  <nav class="tabs inpage-tabs page-tabs no-print" role="tablist" aria-label="Onderdelen" data-i18n-aria="ui.onderdelen" id="tabs">
+    <button class="tab" role="tab" id="tab-btn-builder" aria-controls="panel-builder" aria-selected="true" data-view="builder" data-icon="✎" data-i18n="ui.tab.builder">Builder</button>
+    <button class="tab" role="tab" id="tab-btn-lijst" aria-controls="panel-lijst" aria-selected="false" data-view="lijst" data-icon="☰" tabindex="-1" data-i18n="ui.tab.lijst">Facturen</button>
+    <button class="tab" role="tab" id="tab-btn-instellingen" aria-controls="panel-instellingen" aria-selected="false" data-view="instellingen" data-icon="⚙" tabindex="-1" data-i18n="ui.tab.instellingen">Instellingen</button>
+  </nav>
 
   <!-- ============ BUILDER ============ -->
   <section id="panel-builder" role="tabpanel" aria-labelledby="tab-btn-builder">
@@ -205,7 +205,7 @@
 
 </main>
 </div>
-<script type="module" src="js/app.mjs?v=0.0.38"></script>
+<script type="module" src="js/app.mjs?v=0.0.39"></script>
 <script type="module" src="/shared/js/suite-bar.mjs?app=invoices&header=x-invoices-app"></script>
 </body>
 </html>
