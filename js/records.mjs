@@ -14,6 +14,7 @@ export function duplicateInvoice(inv, bestaand, datum = todayISO()) {
     datum,
     nummer: invoiceNumber(datum, bestaand),
     status: 'concept',
+    betaaldOp: '',
     verrekend: { bedrag: 0, omschrijving: '' },   // what was settled belongs to the old invoice only
     regels: copy.regels.map((r) => ({ ...r, id: crypto.randomUUID() })),
     updatedAt: new Date().toISOString(),

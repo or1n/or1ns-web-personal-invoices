@@ -78,8 +78,23 @@ const writeData = (body, profile = "main") => serial(async () => {
   return { ok: true, saved, count: invoices.length };
 });
 
+// Bookkeeping reads the invoices here and marks them paid here, so an invoice is stored once. Writes join the same queue as the page's.
+export const invoiceProfiles = listProfiles;
+export const readInvoices = async (profile) => (await readData(profile)).invoices;
+/** "paid on" a day, or back to sent with "". The page open on these invoices then sees a newer file and reloads. */
+export const setInvoicePaid = (profile, id, paidOn) => serial(async () => {
+  const data = await readData(profile);
+  const inv = data.invoices.find((i) => i.id === id);
+  if (!inv) throw httpError(404, "No such invoice");
+  if (inv.status === "concept") throw httpError(409, "A draft cannot be paid; send it first");
+  inv.status = paidOn ? "betaald" : "verstuurd";
+  inv.betaaldOp = paidOn;
+  inv.updatedAt = new Date().toISOString();
+  await writeAtomic(fileOf(profile), JSON.stringify({ v: 1, saved: new Date().toISOString(), invoices: data.invoices, settings: data.settings }, null, 2) + "\n");
+});
+
 // The example profile "jane-doe" (a made-up studio) is written once, so there is always something to look at and to photograph.
-(async () => {
+export const demoReady = (async () => {
   try {
     if (!(await stat(fileOf("jane-doe")).catch(() => null))) await writeData(demoInvoices(), "jane-doe");
   } catch (e) { console.error("demo profile:", e?.message); }
