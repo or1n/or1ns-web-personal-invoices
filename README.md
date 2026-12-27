@@ -46,15 +46,15 @@ Wide screens: the same page at 1440 and 3840 wide.
 
 **Client and project**
 
-<img src="docs/screenshots/f1-client.png" width="900" alt="Client and project">
+<img src="docs/screenshots/f1-client.png" width="892" alt="Client and project">
 
 **Lines, discount and totals**
 
-<img src="docs/screenshots/f2-lines.png" width="900" alt="Lines, discount and totals">
+<img src="docs/screenshots/f2-lines.png" width="460" alt="Lines, discount and totals">
 
 **Live A4 preview**
 
-<img src="docs/screenshots/f3-preview.png" width="900" alt="Live A4 preview">
+<img src="docs/screenshots/f3-preview.png" width="680" alt="Live A4 preview">
 
 **Invoice list**
 
