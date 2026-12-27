@@ -3,6 +3,7 @@ import { DEFAULT_TYPO, computeTotals, fmtEUR, fmtDate, newInvoice, numberForDate
 import { initTabs, selectTab } from "/shared/js/ui.mjs";
 import { bindLeave } from "/shared/js/saver.mjs";
 import { html, fresh } from "/shared/js/view.mjs";
+import { setStatus } from "./records.mjs";
 import { $, $$, allNumbers, current, getPath, lang, renderAll, setPath, state, tr } from "./app-state.mjs";
 import { applyTheme, renderForm, renderLines, renderPreview } from "./app-form.mjs";
 import { changed, downloadJson, duplicateCurrent, exportPdf, fillDummy, flushOnLeave, atRisk, importJson, lineAction, newBlank, readLogo, regenerateNumber, renderLogoPreview, saveNow, scheduleSave, useSettings, yesNo } from "./app-save.mjs";
@@ -78,7 +79,8 @@ export function bindEvents() {
       if (el.type === 'checkbox') v = el.checked;
       else if (el.type === 'number') v = el.value === '' ? 0 : Number(el.value);
       else v = el.value;
-      setPath(inv, el.dataset.path, v);
+      if (el.dataset.path === 'status') setStatus(inv, v);
+      else setPath(inv, el.dataset.path, v);
       if (el.dataset.path === 'datum') {
         inv.nummer = numberForDate(inv, allNumbers(inv.id));
         $('#f-nummer').value = inv.nummer;
@@ -158,7 +160,7 @@ export function bindEvents() {
   $('#lijst-body').addEventListener('change', (e) => {
     const id = /** @type {any} */ (e.target).dataset.statusId;
     if (!id) return;
-    state.invoices.find((i) => i.id === id).status = /** @type {any} */ (e.target).value;
+    setStatus(state.invoices.find((i) => i.id === id), /** @type {any} */ (e.target).value);
     scheduleSave();
   });
 

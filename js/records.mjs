@@ -21,6 +21,13 @@ export function duplicateInvoice(inv, bestaand, datum = todayISO()) {
   });
 }
 
+/** Sets the status of an invoice; "betaald" records the paid date (today unless one is there), any other status clears it. */
+export function setStatus(inv, status, today = todayISO()) {
+  inv.status = status;
+  inv.betaaldOp = status === 'betaald' ? (isDate(inv.betaaldOp) ? inv.betaaldOp : today) : '';
+  return inv;
+}
+
 // An imported invoice laid over an empty one, so every part the page reads exists.
 function normalise(raw, settings, ids, numbers) {
   const base = newInvoice({ settings });

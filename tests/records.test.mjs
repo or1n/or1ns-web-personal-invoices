@@ -94,3 +94,11 @@ test('a damaged data file is reported; only the oldest daily copies are pruned',
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('marking an invoice paid sets the paid date; other statuses clear it', async () => {
+  const { setStatus } = await import('../js/records.mjs');
+  const inv = { status: 'verstuurd', betaaldOp: '' };
+  assert.equal(setStatus(inv, 'betaald', '2026-04-02').betaaldOp, '2026-04-02');
+  assert.equal(setStatus(inv, 'betaald', '2026-05-09').betaaldOp, '2026-04-02');
+  assert.equal(setStatus(inv, 'verstuurd').betaaldOp, '');
+});
