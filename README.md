@@ -16,17 +16,13 @@
 
 Screenshots use the invented demo profile `jane-doe`; dark theme.
 
-<details>
-<summary><b>More screenshots (2)</b></summary>
-<br>
+### More screenshots
 
 Wide screens: the same page at 1440 and 3840 wide.
 
 <img src="docs/screenshots/invoices-1440.png" width="900" alt="Invoices">
 
 <img src="docs/screenshots/invoices-3840.png" width="900" alt="Invoices">
-
-</details>
 
 ## Features
 
@@ -40,31 +36,26 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Profiles** | Each profile keeps its own invoices and settings. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`) and "+ Profile" makes a new one. The example profile "jane-doe" is created on first start. |
 | **Backup** | Export and import all invoices and the settings as JSON. |
 
-<details>
-<summary><b>Feature screenshots (5)</b></summary>
-<br>
+### Feature screenshots
 
-**Client and project**
-
-<img src="docs/screenshots/f1-client.png" width="892" alt="Client and project">
-
-**Lines, discount and totals**
-
-<img src="docs/screenshots/f2-lines.png" width="460" alt="Lines, discount and totals">
+<table>
+<tr>
+<td valign="top"><b>Client and project</b><br><br><img src="docs/screenshots/f1-client.png" width="260" alt="Client and project"></td>
+<td valign="top"><b>Lines, discount and totals</b><br><br><img src="docs/screenshots/f2-lines.png" width="260" alt="Lines, discount and totals"></td>
+</tr>
+</table>
 
 **Live A4 preview**
 
-<img src="docs/screenshots/f3-preview.png" width="680" alt="Live A4 preview">
+<img src="docs/screenshots/f3-preview.png" width="446" alt="Live A4 preview">
 
 **Invoice list**
 
-<img src="docs/screenshots/f3-list.png" width="900" alt="Invoice list">
+<img src="docs/screenshots/f3-list.png" width="638" alt="Invoice list">
 
 **Settings**
 
-<img src="docs/screenshots/f4-settings.png" width="900" alt="Settings">
-
-</details>
+<img src="docs/screenshots/f4-settings.png" width="638" alt="Settings">
 
 ## How it is built
 
@@ -79,17 +70,13 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Safety** | Shared server guard: security headers, cross-site write check, rate limit with timed blocks; fonts served locally, so the page makes no outside requests |
 | **Quality** | `node:test` files next to the code; type check, lint, raw-HTML and secret scan before every release |
 
-<details>
-<summary><b>Coding notes</b></summary>
-<br>
+### Coding notes
 
 - **Money rules are pure and tested.** `js/calc.mjs` (amounts, VAT, discount order, invoice number, checks, schema) has no DOM; `tests/calc.test.mjs` covers it.
 - **Print is the product.** `js/render.mjs` draws the A4 document once for both the preview and the print; `css/app.css` holds only the builder layout and print rules.
 - **Safe writes.** The server writes `invoices.json` atomically, one write at a time, and the page sends the `saved` stamp it read; another tab saving first gives a 409 and a reload, never an overwrite. A daily copy goes to `backups/invoices-<day>.json` before the first change. The page also saves with `keepalive` on close when the body is small.
 - **No outside requests.** Inter, Roboto, Lato and Playfair Display are stored in `fonts/` (SIL Open Font License).
 - **Shared parts used:** tokens, layout and components CSS, `ui` (tabs), `dialog` (asks before delete), `feedback` (toasts); drawn with lit-html through `shared/js/view.mjs`.
-
-</details>
 
 ## Run
 
