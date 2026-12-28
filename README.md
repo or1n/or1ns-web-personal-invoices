@@ -64,7 +64,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 | Layer | How |
 | --- | --- |
 | **Front end** | Plain ES modules drawn with lit-html; Trusted Types and a strict Content-Security-Policy; styling from the shared library only; flat theme, English and Dutch |
-| **Back end** | Personal suite server on port 8780, plain `node:http`, no packages |
+| **Back end** | Local Personal suite server, plain `node:http`, no packages |
 | **Data** | `invoices.json` per profile; atomic, conflict-checked, with a daily backup; money rules are pure and tested |
 | **Speed** | Fingerprinted files cached for a year, ETag revalidation (304), gzip and brotli |
 | **Safety** | Shared server guard: security headers, cross-site write check, rate limit with timed blocks; fonts served locally, so the page makes no outside requests |
@@ -82,7 +82,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 
 Needs Windows 11 or any OS with **Node 26**, inside the [web apps checkout](https://github.com/or1n/or1ns-web-apps) (it provides `shared/`).
 
-Double-click `Start Invoices.cmd`, or start the Personal suite, then open `http://localhost:8780/invoices/`:
+Double-click `Start Invoices.cmd`, or start the Personal suite, then open `http://localhost:<port>/invoices/`:
 
 ```powershell
 node personal/tray/server.mjs
