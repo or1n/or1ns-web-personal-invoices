@@ -6,10 +6,10 @@
 //
 // Served by the Personal suite only: http://localhost:8780/invoices/
 import { shield } from "../../shared/node/guard.mjs";
-import { suitePort } from "../../shared/node/suites.mjs";
-import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
+import { appData, appStore, instancePort } from "../../shared/node/instance.mjs";
+import { startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { existsSync } from "node:fs";
-import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
+import { stat, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
@@ -17,18 +17,18 @@ import { profileRoutes } from "../../shared/node/profile-routes.mjs";
 import { s as sc } from "../../shared/node/schema.mjs";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { demoInvoices } from "./js/demo.mjs";
-import { writeAtomic } from "../../shared/node/files.mjs";
-import { MAX_INVOICES, pruneBackups, readStore } from "./store-files.mjs";
+import { writeAtomic, DamagedFileError } from "../../shared/node/files.mjs";
+import { backupDaily } from "../../shared/node/backup.mjs";
+import { KEEP_BACKUPS, MAX_INVOICES, readStore } from "./store-files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
 const LEGACY_DATA = join(ROOT, "data");
-const DATA = userDataDir({ suite: "PersonalSuite", app: "invoices", legacy: LEGACY_DATA });   // your data lives in the userdata folder (PersonalSuite); the old data/ folder is only copied from, once
-const STORE = { suite: "PersonalSuite", app: "invoices", dir: DATA }; startMirror(STORE);
+const DATA = appData("invoices", { legacy: LEGACY_DATA });   // your data lives in the userdata folder (PersonalSuite); the old data/ folder is only copied from, once
+const STORE = appStore("invoices", DATA); startMirror(STORE);
 // Profiles: "main" is data/invoices.json (as before); every other profile is its own folder data/profiles/<name>/invoices.json.
 const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 const fileOf = (profile) => (profile === "main" ? join(DATA, "invoices.json") : join(DATA, "profiles", profile, "invoices.json"));
-const backupsOf = (profile) => (profile === "main" ? join(DATA, "backups") : join(DATA, "profiles", profile, "backups"));
 /** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
 const defaultProfile = () => (existsSync(fileOf("main")) ? "main" : "jane-doe");
 function profileOf(url) {
@@ -40,7 +40,7 @@ async function listProfiles() {
   const dirs = await readdir(join(DATA, "profiles"), { withFileTypes: true }).catch(() => []);
   return ["main", ...dirs.filter((d) => d.isDirectory() && PROFILE_RE.test(d.name)).map((d) => d.name).sort()];
 }
-const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || suitePort("personal");   // the Personal suite's port (one port per suite)
+const PORT = instancePort();   // the Personal suite's port (one port per suite)
 const HEADER = "x-invoices-app";
 const MAX_LOGO = 600_000; // a 400 KB picture as a data URL
 
@@ -65,15 +65,14 @@ function cleanSettings(s) {
 let queue = Promise.resolve();
 const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; };
 const writeData = (body, profile = "main") => serial(async () => {
-  const FILE = fileOf(profile), BACKUPS = backupsOf(profile);
+  const FILE = fileOf(profile);
   const before = await readData(profile);
+  if (before.corrupt) throw new DamagedFileError(FILE);
   if (body.base !== undefined && before.saved && body.base !== before.saved) throw httpError(409, "Changed in another tab; reloading.");
   if (body.invoices?.length > MAX_INVOICES) throw httpError(413, `More than ${MAX_INVOICES} invoices: nothing was saved`);
   const invoices = Array.isArray(body.invoices) ? body.invoices.map(cleanInvoice).filter(Boolean) : before.invoices;
   const settings = isObj(body.settings) ? cleanSettings(body.settings) : before.settings;
-  await mkdir(BACKUPS, { recursive: true });
-  const day = new Date().toISOString().slice(0, 10), copy = join(BACKUPS, `invoices-${day}.json`);
-  if (before.saved && !(await stat(copy).catch(() => null))) { await copyFile(FILE, copy); await pruneBackups(BACKUPS); }
+  backupDaily(FILE, { keep: KEEP_BACKUPS });
   const saved = new Date().toISOString();
   await writeAtomic(FILE, JSON.stringify({ v: 1, saved, invoices, settings }, null, 2) + "\n");
   return { ok: true, saved, count: invoices.length };
@@ -91,6 +90,7 @@ export const setInvoicePaid = (profile, id, paidOn) => serial(async () => {
   inv.status = paidOn ? "betaald" : "verstuurd";
   inv.betaaldOp = paidOn;
   inv.updatedAt = new Date().toISOString();
+  backupDaily(fileOf(profile), { keep: KEEP_BACKUPS });
   await writeAtomic(fileOf(profile), JSON.stringify({ v: 1, saved: new Date().toISOString(), invoices: data.invoices, settings: data.settings }, null, 2) + "\n");
 });
 

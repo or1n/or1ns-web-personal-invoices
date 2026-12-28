@@ -1,26 +1,23 @@
-// Reading the data file and keeping the daily backups tidy (server side; takes paths, so tests use temp folders).
-import { existsSync } from "node:fs";
-import { readdir, unlink } from "node:fs/promises";
-import { join } from "node:path";
-import { readJsonFile } from "../../shared/node/files.mjs";
+// Reading the data file (server side; takes paths, so tests use temp folders). Daily backups: shared/node/backup.mjs.
+import { readJsonFile, DamagedFileError } from "../../shared/node/files.mjs";
+import { pruneDaily } from "../../shared/node/backup.mjs";
 
 export const MAX_INVOICES = 5000;
 export const KEEP_BACKUPS = 60;
 
-/** The stored data. `corrupt` is true when the file is there but does not parse (readJsonFile keeps a .corrupt copy). */
+/** Deletes the oldest daily copies, keeping the newest `keep` days. */
+export const pruneBackups = async (dir, keep = KEEP_BACKUPS) => pruneDaily(dir, "invoices", ".json", keep);
+
+/** The stored data. `corrupt` is true when the file is there but does not parse (a .corrupt copy is kept); nothing may be saved then.
+ * A locked or unreadable file is an error. */
 export async function readStore(file) {
-  const f = await readJsonFile(file, null);
+  let f = null, corrupt = false;
+  try { f = await readJsonFile(file, null); } catch (e) { if (!(e instanceof DamagedFileError)) throw e; corrupt = true; }
   const settings = f?.settings;
   return {
     invoices: Array.isArray(f?.invoices) ? f.invoices : [],
     settings: settings && typeof settings === "object" && !Array.isArray(settings) ? settings : {},
     saved: f?.saved || null,
-    ...(f === null && existsSync(file) ? { corrupt: true } : {}),
+    ...(corrupt ? { corrupt: true } : {}),
   };
-}
-
-/** Deletes the oldest daily copies, keeping the newest `keep` days. Only files this app names itself are touched. */
-export async function pruneBackups(dir, keep = KEEP_BACKUPS) {
-  const days = (await readdir(dir).catch(() => [])).filter((n) => /^invoices-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort();
-  for (const name of days.slice(0, Math.max(0, days.length - keep))) await unlink(join(dir, name)).catch(() => {});
 }
