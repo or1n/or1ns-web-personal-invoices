@@ -1,6 +1,6 @@
 // Reading the data file (server side; takes paths, so tests use temp folders). Daily backups: shared/node/backup.mjs.
-import { readJsonFile, DamagedFileError } from "../../shared/node/files.mjs";
-import { pruneDaily } from "../../shared/node/backup.mjs";
+import { readJsonFile, DamagedFileError } from "../../../shared/node/files.mjs";
+import { pruneDaily } from "../../../shared/node/backup.mjs";
 
 export const MAX_INVOICES = 5000;
 export const KEEP_BACKUPS = 60;

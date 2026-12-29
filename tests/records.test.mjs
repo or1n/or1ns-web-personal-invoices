@@ -4,7 +4,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOGO_TYPES, duplicateInvoice, readBackup } from '../js/records.mjs';
-import { createSaver, fitsKeepalive } from '../../../shared/js/saver.mjs';
+import { createSaver, fitsKeepalive } from '../../../../shared/js/saver.mjs';
 import { dummyInvoice, validate } from '../js/calc.mjs';
 import { pruneBackups, readStore } from '../store-files.mjs';
 

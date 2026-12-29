@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { trackedRealData, ignoresData } from "../../../shared/node/real-data-guard.mjs";
+import { trackedRealData, ignoresData } from "../../../../shared/node/real-data-guard.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 

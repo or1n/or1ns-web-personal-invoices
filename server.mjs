@@ -5,24 +5,24 @@
 // It answers only on this PC and only to its own page (shared guard).
 //
 // Served by the Personal suite only: http://localhost:8780/invoices/
-import { shield } from "../../shared/node/guard.mjs";
-import { appData, appStore, instancePort } from "../../shared/node/instance.mjs";
-import { startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
+import { shield } from "../../../shared/node/guard.mjs";
+import { appData, appStore, instancePort } from "../../../shared/node/instance.mjs";
+import { startMirror, storageRoutes } from "../../../shared/node/userdir.mjs";
 import { existsSync } from "node:fs";
 import { stat, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
-import { profileRoutes } from "../../shared/node/profile-routes.mjs";
-import { s as sc } from "../../shared/node/schema.mjs";
-import { serveAppFile } from "../../shared/node/asset-links.mjs";
+import { send, readJson, serveFile, guard, isSharedAsset } from "../../../shared/node/http.mjs";
+import { profileRoutes } from "../../../shared/node/profile-routes.mjs";
+import { s as sc } from "../../../shared/node/schema.mjs";
+import { serveAppFile } from "../../../shared/node/asset-links.mjs";
 import { demoInvoices } from "./js/demo.mjs";
-import { writeAtomic, DamagedFileError } from "../../shared/node/files.mjs";
-import { backupDaily } from "../../shared/node/backup.mjs";
+import { writeAtomic, DamagedFileError } from "../../../shared/node/files.mjs";
+import { backupDaily } from "../../../shared/node/backup.mjs";
 import { KEEP_BACKUPS, MAX_INVOICES, readStore } from "./store-files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
-const SHARED = resolve(ROOT, "..", "..", "shared");
+const SHARED = resolve(ROOT, "..", "..", "..", "shared");
 const LEGACY_DATA = join(ROOT, "data");
 const DATA = appData("invoices", { legacy: LEGACY_DATA });   // your data lives in the userdata folder (PersonalSuite); the old data/ folder is only copied from, once
 const STORE = appStore("invoices", DATA); startMirror(STORE);
